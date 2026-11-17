@@ -1,0 +1,18 @@
+meta {
+  name: 4. Chercher un texte (B2)
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/recherches
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "texte": "Où est passé l'été ?",
+    "mode": "exact"
+  }
+}
