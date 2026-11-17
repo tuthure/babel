@@ -44,5 +44,6 @@ class DatabaseSeeder extends Seeder
         // 4. Initialiser les réglages par défaut (A8, A10)
         Reglage::firstOrCreate(['cle' => 'inscriptions_ouvertes'], ['valeur' => '1']);
         Reglage::firstOrCreate(['cle' => 'quota_api'], ['valeur' => '60']);
+        Reglage::firstOrCreate(['cle' => 'duree_lien_visiteur_jours'], ['valeur' => '30']);
     }
 }
