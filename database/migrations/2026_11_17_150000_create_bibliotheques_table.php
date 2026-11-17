@@ -14,6 +14,7 @@ return new class extends Migration
             $table->string('nom', 100);
             $table->text('description')->nullable();
             $table->string('url_actuelle')->nullable();
+            $table->string('application_web')->nullable();
             $table->boolean('est_locale')->default(false);
             $table->string('etat', 20)->default('inconnu'); // en_ligne | hors_ligne | inconnu
             $table->unsignedInteger('echecs_consecutifs')->default(0);

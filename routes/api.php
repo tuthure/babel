@@ -3,6 +3,9 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Api\App\AuthController;
+use App\Http\Controllers\Api\App\HasardController;
+use App\Http\Controllers\Api\App\InfosController;
+use App\Http\Controllers\Api\App\PageAppController;
 use App\Http\Controllers\Api\App\ProfilController;
 use App\Http\Controllers\Api\Reseau\CollectionController;
 use App\Http\Controllers\Api\Reseau\IdentiteController;
@@ -44,7 +47,14 @@ Route::middleware('throttle:api')->group(function () {
 | Routes appelées par l'application web Angular.
 */
 
-Route::prefix('app')->group(function () {
+Route::prefix('app')->middleware('throttle:api')->group(function () {
+    // Configuration & Découverte (V20, A8, V9, F7)
+    Route::get('/infos', InfosController::class);
+    Route::get('/hasard', HasardController::class);
+
+    // Lecture enrichie d'une page (V1, V14, V16, M3, M7, M13)
+    Route::get('/pages/{adresse}', [PageAppController::class, 'lire']);
+
     // Authentification publique (V19, M1)
     Route::post('/auth/inscription', [AuthController::class, 'inscription']);
     Route::post('/auth/connexion', [AuthController::class, 'connexion']);

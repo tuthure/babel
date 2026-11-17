@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'nom',
     'description',
     'url_actuelle',
+    'application_web',
     'est_locale',
     'etat',
     'echecs_consecutifs',
@@ -50,6 +51,7 @@ class Bibliotheque extends Model
                 'nom' => config('babel.nom', 'Ma Bibliothèque de Babel'),
                 'description' => config('babel.description', ''),
                 'url_actuelle' => config('app.url', 'http://localhost:8000'),
+                'application_web' => config('babel.application_web', 'http://localhost:4200'),
                 'etat' => 'en_ligne',
             ]
         );

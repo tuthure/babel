@@ -1,0 +1,17 @@
+meta {
+  name: 16. Page au hasard (V9)
+  type: http
+  seq: 16
+}
+
+get {
+  url: {{baseUrl}}/app/hasard
+  body: none
+  auth: none
+}
+
+script:post-response {
+  if (res.body && res.body.adresse) {
+    bru.setVar("derniereAdresse", res.body.adresse);
+  }
+}

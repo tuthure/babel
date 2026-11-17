@@ -1,0 +1,15 @@
+meta {
+  name: 17. Lire une page enrichie (V1, V14)
+  type: http
+  seq: 17
+}
+
+get {
+  url: {{baseUrl}}/app/pages/0-w1-s1-v1:1
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
