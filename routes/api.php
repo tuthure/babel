@@ -5,8 +5,10 @@ declare(strict_types=1);
 use App\Http\Controllers\Api\App\AuthController;
 use App\Http\Controllers\Api\App\HasardController;
 use App\Http\Controllers\Api\App\InfosController;
+use App\Http\Controllers\Api\App\MarquePageController;
 use App\Http\Controllers\Api\App\PageAppController;
 use App\Http\Controllers\Api\App\ProfilController;
+use App\Http\Controllers\Api\App\VoteController;
 use App\Http\Controllers\Api\Reseau\CollectionController;
 use App\Http\Controllers\Api\Reseau\IdentiteController;
 use App\Http\Controllers\Api\Reseau\PageController;
@@ -66,5 +68,16 @@ Route::prefix('app')->middleware('throttle:api')->group(function () {
         Route::get('/moi', [ProfilController::class, 'show']);
         Route::patch('/moi', [ProfilController::class, 'update']);
         Route::delete('/moi', [ProfilController::class, 'destroy']);
+
+        // Votes (M7)
+        Route::put('/pages/{adresse}/vote', [VoteController::class, 'voter']);
+        Route::delete('/pages/{adresse}/vote', [VoteController::class, 'retirer']);
+        Route::get('/moi/votes', [VoteController::class, 'mesVotes']);
+
+        // Marque-pages (M2, M3, M13)
+        Route::get('/moi/marque-pages', [MarquePageController::class, 'index']);
+        Route::post('/moi/marque-pages', [MarquePageController::class, 'store']);
+        Route::patch('/moi/marque-pages/{id}', [MarquePageController::class, 'update']);
+        Route::delete('/moi/marque-pages/{id}', [MarquePageController::class, 'destroy']);
     });
 });

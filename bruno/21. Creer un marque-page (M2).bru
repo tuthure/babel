@@ -1,0 +1,28 @@
+meta {
+  name: 21. Créer un marque-page (M2)
+  type: http
+  seq: 21
+}
+
+post {
+  url: {{baseUrl}}/app/moi/marque-pages
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "adresse": "0-w1-s1-v1:1",
+    "titre": "Début de la bibliothèque"
+  }
+}
+
+script:post-response {
+  if (res.body && res.body.id) {
+    bru.setVar("marquePageId", res.body.id);
+  }
+}

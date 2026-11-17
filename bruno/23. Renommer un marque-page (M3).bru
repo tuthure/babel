@@ -1,0 +1,21 @@
+meta {
+  name: 23. Renommer un marque-page (M3)
+  type: http
+  seq: 23
+}
+
+patch {
+  url: {{baseUrl}}/app/moi/marque-pages/{{marquePageId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "titre": "Nouveau titre"
+  }
+}

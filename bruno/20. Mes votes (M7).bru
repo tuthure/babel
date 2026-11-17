@@ -1,0 +1,15 @@
+meta {
+  name: 20. Mes votes (M7)
+  type: http
+  seq: 20
+}
+
+get {
+  url: {{baseUrl}}/app/moi/votes
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}

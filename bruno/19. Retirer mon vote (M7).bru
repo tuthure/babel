@@ -1,0 +1,15 @@
+meta {
+  name: 19. Retirer mon vote (M7)
+  type: http
+  seq: 19
+}
+
+delete {
+  url: {{baseUrl}}/app/pages/0-w1-s1-v1:1/vote
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}

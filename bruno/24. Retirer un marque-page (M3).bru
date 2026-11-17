@@ -1,0 +1,15 @@
+meta {
+  name: 24. Retirer un marque-page (M3)
+  type: http
+  seq: 24
+}
+
+delete {
+  url: {{baseUrl}}/app/moi/marque-pages/{{marquePageId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
