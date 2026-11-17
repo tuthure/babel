@@ -4,12 +4,17 @@ declare(strict_types=1);
 
 use App\Http\Controllers\Api\App\AnnotationController;
 use App\Http\Controllers\Api\App\AuthController;
+use App\Http\Controllers\Api\App\BibliothequeAppController;
 use App\Http\Controllers\Api\App\CollectionAppController;
 use App\Http\Controllers\Api\App\HasardController;
 use App\Http\Controllers\Api\App\InfosController;
+use App\Http\Controllers\Api\App\LienCourtController;
 use App\Http\Controllers\Api\App\MarquePageController;
 use App\Http\Controllers\Api\App\PageAppController;
 use App\Http\Controllers\Api\App\ProfilController;
+use App\Http\Controllers\Api\App\RechercheAppController;
+use App\Http\Controllers\Api\App\RechercheReseauController;
+use App\Http\Controllers\Api\App\SignalementController;
 use App\Http\Controllers\Api\App\VoteController;
 use App\Http\Controllers\Api\Reseau\CollectionController;
 use App\Http\Controllers\Api\Reseau\IdentiteController;
@@ -56,6 +61,24 @@ Route::prefix('app')->middleware('throttle:api')->group(function () {
     Route::get('/infos', InfosController::class);
     Route::get('/hasard', HasardController::class);
 
+    // Découverte réseau et bibliothèques (V16, V21, A9, V13)
+    Route::get('/bibliotheques', [BibliothequeAppController::class, 'index']);
+    Route::get('/bibliotheques/{identifiant}/collections', [BibliothequeAppController::class, 'collections']);
+    Route::get('/bibliotheques/{identifiant}/collections/{id}', [BibliothequeAppController::class, 'collection']);
+    Route::get('/bibliotheques/{identifiant}/pages-populaires', [BibliothequeAppController::class, 'pagesPopulaires']);
+
+    // Recherches (V4, V5, V6, M8, V15)
+    Route::post('/recherches', [RechercheAppController::class, 'chercher']);
+    Route::post('/recherches-reseau', [RechercheReseauController::class, 'lancer']);
+    Route::get('/recherches-reseau/{identifiant}', [RechercheReseauController::class, 'etat']);
+
+    // Liens courts publics (V11, V12)
+    Route::post('/liens-courts', [LienCourtController::class, 'store']);
+    Route::get('/liens-courts/{slug}', [LienCourtController::class, 'show']);
+
+    // Signalements (V17)
+    Route::post('/signalements', [SignalementController::class, 'store']);
+
     // Lecture enrichie d'une page (V1, V14, V16, M3, M7, M13)
     Route::get('/pages/{adresse}', [PageAppController::class, 'lire']);
 
@@ -97,5 +120,17 @@ Route::prefix('app')->middleware('throttle:api')->group(function () {
         Route::post('/moi/annotations', [AnnotationController::class, 'store']);
         Route::patch('/moi/annotations/{id}', [AnnotationController::class, 'update']);
         Route::delete('/moi/annotations/{id}', [AnnotationController::class, 'destroy']);
+
+        // Liens courts du membre (M11)
+        Route::get('/moi/liens-courts', [LienCourtController::class, 'mesLiensCourts']);
+        Route::delete('/moi/liens-courts/{slug}', [LienCourtController::class, 'destroy']);
+
+        // Signalements du membre (V18)
+        Route::get('/moi/signalements', [SignalementController::class, 'mesSignalements']);
+
+        // Historique des recherches du membre (M8)
+        Route::get('/moi/recherches', [RechercheAppController::class, 'historique']);
+        Route::delete('/moi/recherches', [RechercheAppController::class, 'vider']);
+        Route::delete('/moi/recherches/{id}', [RechercheAppController::class, 'supprimer']);
     });
 });

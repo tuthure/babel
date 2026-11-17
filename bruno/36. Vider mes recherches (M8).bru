@@ -1,0 +1,15 @@
+meta {
+  name: 36. Vider mes recherches (M8)
+  type: http
+  seq: 36
+}
+
+delete {
+  url: {{baseUrl}}/app/moi/recherches
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}

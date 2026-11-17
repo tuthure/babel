@@ -1,0 +1,15 @@
+meta {
+  name: 42. Mes signalements (V18)
+  type: http
+  seq: 42
+}
+
+get {
+  url: {{baseUrl}}/app/moi/signalements
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}

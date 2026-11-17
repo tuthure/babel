@@ -37,24 +37,32 @@ class ActiviteJour extends Model
     public static function enregistrerLecture(int $nombre = 1): void
     {
         $jour = now()->toDateString();
-        self::updateOrInsert(
-            ['jour' => $jour],
-            [
-                'pages_lues' => \DB::raw("pages_lues + {$nombre}"),
-                'updated_at' => now(),
-            ]
-        );
+        /** @var self|null $record */
+        $record = self::where('jour', $jour)->first();
+        if ($record === null) {
+            self::create([
+                'jour' => $jour,
+                'pages_lues' => $nombre,
+                'recherches' => 0,
+            ]);
+        } else {
+            $record->increment('pages_lues', $nombre);
+        }
     }
 
     public static function enregistrerRecherche(): void
     {
         $jour = now()->toDateString();
-        self::updateOrInsert(
-            ['jour' => $jour],
-            [
-                'recherches' => \DB::raw("recherches + 1"),
-                'updated_at' => now(),
-            ]
-        );
+        /** @var self|null $record */
+        $record = self::where('jour', $jour)->first();
+        if ($record === null) {
+            self::create([
+                'jour' => $jour,
+                'pages_lues' => 0,
+                'recherches' => 1,
+            ]);
+        } else {
+            $record->increment('recherches');
+        }
     }
 }

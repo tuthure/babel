@@ -1,0 +1,22 @@
+meta {
+  name: 34. Chercher dans la bibliotheque (V4, V5, V6)
+  type: http
+  seq: 34
+}
+
+post {
+  url: {{baseUrl}}/app/recherches
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "texte": "Au commencement etait le Verbe",
+    "mode": "exact"
+  }
+}

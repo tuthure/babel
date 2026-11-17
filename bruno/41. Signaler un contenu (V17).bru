@@ -1,0 +1,25 @@
+meta {
+  name: 41. Signaler un contenu (V17)
+  type: http
+  seq: 41
+}
+
+post {
+  url: {{baseUrl}}/app/signalements
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "cible": {
+      "type": "collection",
+      "id": "1"
+    },
+    "motif": "Contenu inapproprié selon les règles de la communauté."
+  }
+}

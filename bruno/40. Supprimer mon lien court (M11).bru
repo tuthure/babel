@@ -1,0 +1,15 @@
+meta {
+  name: 40. Supprimer mon lien court (M11)
+  type: http
+  seq: 40
+}
+
+delete {
+  url: {{baseUrl}}/app/moi/liens-courts/testslug
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
