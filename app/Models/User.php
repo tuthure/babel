@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace App\Models;
 
 use Database\Factories\UserFactory;
+use Filament\Models\Contracts\FilamentUser;
+use Filament\Models\Contracts\HasName;
+use Filament\Panel;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -15,10 +18,20 @@ use Laravel\Sanctum\HasApiTokens;
 
 #[Fillable(['pseudo', 'email', 'password', 'role', 'suspendu_le', 'derniere_connexion_le'])]
 #[Hidden(['password', 'remember_token'])]
-class User extends Authenticatable
+class User extends Authenticatable implements FilamentUser, HasName
 {
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, Notifiable;
+
+    public function getFilamentName(): string
+    {
+        return $this->pseudo ?? $this->email;
+    }
+
+    public function canAccessPanel(Panel $panel): bool
+    {
+        return $this->estAdmin() && !$this->estSuspendu();
+    }
 
     /**
      * Get the attributes that should be cast.
