@@ -1,0 +1,22 @@
+meta {
+  name: 32. Modifier une annotation (M6)
+  type: http
+  seq: 32
+}
+
+patch {
+  url: {{baseUrl}}/app/moi/annotations/{{annotationId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "contenu": "Voici une annotation mise à jour.",
+    "est_publique": false
+  }
+}

@@ -1,0 +1,29 @@
+meta {
+  name: 26. Créer une collection (M4)
+  type: http
+  seq: 26
+}
+
+post {
+  url: {{baseUrl}}/app/moi/collections
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "nom": "Mes trouvailles",
+    "description": "Sélection de belles pages",
+    "est_publique": true
+  }
+}
+
+script:post-response {
+  if (res.body && res.body.id) {
+    bru.setVar("collectionId", res.body.id);
+  }
+}

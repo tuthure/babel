@@ -1,0 +1,15 @@
+meta {
+  name: 27. Une de mes collections (M4)
+  type: http
+  seq: 27
+}
+
+get {
+  url: {{baseUrl}}/app/moi/collections/{{collectionId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}

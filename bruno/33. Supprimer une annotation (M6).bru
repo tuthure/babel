@@ -1,0 +1,15 @@
+meta {
+  name: 33. Supprimer une annotation (M6)
+  type: http
+  seq: 33
+}
+
+delete {
+  url: {{baseUrl}}/app/moi/annotations/{{annotationId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}

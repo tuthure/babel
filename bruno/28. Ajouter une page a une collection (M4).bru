@@ -1,0 +1,21 @@
+meta {
+  name: 28. Ajouter une page à une collection (M4)
+  type: http
+  seq: 28
+}
+
+post {
+  url: {{baseUrl}}/app/moi/collections/{{collectionId}}/pages
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "adresse": "0-w1-s1-v1:1"
+  }
+}

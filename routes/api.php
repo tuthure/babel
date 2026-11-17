@@ -2,7 +2,9 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Api\App\AnnotationController;
 use App\Http\Controllers\Api\App\AuthController;
+use App\Http\Controllers\Api\App\CollectionAppController;
 use App\Http\Controllers\Api\App\HasardController;
 use App\Http\Controllers\Api\App\InfosController;
 use App\Http\Controllers\Api\App\MarquePageController;
@@ -79,5 +81,21 @@ Route::prefix('app')->middleware('throttle:api')->group(function () {
         Route::post('/moi/marque-pages', [MarquePageController::class, 'store']);
         Route::patch('/moi/marque-pages/{id}', [MarquePageController::class, 'update']);
         Route::delete('/moi/marque-pages/{id}', [MarquePageController::class, 'destroy']);
+
+        // Collections du membre (M4, M5, M13)
+        Route::get('/moi/collections', [CollectionAppController::class, 'index']);
+        Route::post('/moi/collections', [CollectionAppController::class, 'store']);
+        Route::get('/moi/collections/{id}', [CollectionAppController::class, 'show']);
+        Route::patch('/moi/collections/{id}', [CollectionAppController::class, 'update']);
+        Route::delete('/moi/collections/{id}', [CollectionAppController::class, 'destroy']);
+        Route::post('/moi/collections/{id}/pages', [CollectionAppController::class, 'ajouterPage']);
+        Route::put('/moi/collections/{id}/pages', [CollectionAppController::class, 'ordonnerPages']);
+        Route::delete('/moi/collections/{id}/pages/{position}', [CollectionAppController::class, 'retirerPage']);
+
+        // Annotations du membre (M6, M13)
+        Route::get('/moi/annotations', [AnnotationController::class, 'index']);
+        Route::post('/moi/annotations', [AnnotationController::class, 'store']);
+        Route::patch('/moi/annotations/{id}', [AnnotationController::class, 'update']);
+        Route::delete('/moi/annotations/{id}', [AnnotationController::class, 'destroy']);
     });
 });

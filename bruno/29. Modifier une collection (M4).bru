@@ -1,0 +1,22 @@
+meta {
+  name: 29. Modifier une collection (M4)
+  type: http
+  seq: 29
+}
+
+patch {
+  url: {{baseUrl}}/app/moi/collections/{{collectionId}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "nom": "Mes trouvailles modifiées",
+    "est_publique": true
+  }
+}
