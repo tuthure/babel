@@ -71,7 +71,7 @@ final class SignalementController extends Controller
 
         if ($type === 'annotation') {
             $annotation = Annotation::find($idStr);
-            if ($annotation === null || !$annotation->publique || $annotation->masquee_le !== null) {
+            if ($annotation === null || !$annotation->est_publique || $annotation->masque_le !== null) {
                 return response()->json([
                     'erreurs' => [[
                         'code' => 'ERR_NOT_FOUND',

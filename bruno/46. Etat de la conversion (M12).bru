@@ -1,0 +1,15 @@
+meta {
+  name: 46. Etat de la conversion (M12)
+  type: http
+  seq: 46
+}
+
+get {
+  url: {{baseUrl}}/app/moi/import
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}

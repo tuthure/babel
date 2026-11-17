@@ -1,0 +1,41 @@
+meta {
+  name: 45. Importer mes donnees (M12)
+  type: http
+  seq: 45
+}
+
+post {
+  url: {{baseUrl}}/app/moi/import
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "format": "babel-export/v1",
+    "exporte_le": "2026-11-20T14:05:00+01:00",
+    "bibliotheque": "autre_bibliotheque",
+    "profil": {
+      "pseudo": "alexandre",
+      "email": "alexandre@example.com",
+      "cree_le": "2026-11-01T10:00:00+01:00"
+    },
+    "marque_pages": [
+      {
+        "bibliotheque": "autre_bibliotheque",
+        "adresse": "0-w1-s1-v1:1",
+        "titre": "Mon marque-page importé",
+        "cree_le": "2026-11-10T12:00:00+01:00"
+      }
+    ],
+    "collections": [],
+    "annotations": [],
+    "votes": [],
+    "recherches": [],
+    "liens_courts": []
+  }
+}

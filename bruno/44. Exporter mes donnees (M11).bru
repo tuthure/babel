@@ -1,0 +1,15 @@
+meta {
+  name: 44. Exporter mes donnees (M11)
+  type: http
+  seq: 44
+}
+
+get {
+  url: {{baseUrl}}/app/moi/export
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}

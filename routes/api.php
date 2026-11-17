@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\App\AnnotationController;
 use App\Http\Controllers\Api\App\AuthController;
 use App\Http\Controllers\Api\App\BibliothequeAppController;
 use App\Http\Controllers\Api\App\CollectionAppController;
+use App\Http\Controllers\Api\App\ExportImportController;
 use App\Http\Controllers\Api\App\HasardController;
 use App\Http\Controllers\Api\App\InfosController;
 use App\Http\Controllers\Api\App\LienCourtController;
@@ -132,5 +133,10 @@ Route::prefix('app')->middleware('throttle:api')->group(function () {
         Route::get('/moi/recherches', [RechercheAppController::class, 'historique']);
         Route::delete('/moi/recherches', [RechercheAppController::class, 'vider']);
         Route::delete('/moi/recherches/{id}', [RechercheAppController::class, 'supprimer']);
+
+        // Données du membre : Export et Import (M11, M12)
+        Route::get('/moi/export', [ExportImportController::class, 'exporter']);
+        Route::post('/moi/import', [ExportImportController::class, 'importer']);
+        Route::get('/moi/import', [ExportImportController::class, 'etatImport']);
     });
 });
