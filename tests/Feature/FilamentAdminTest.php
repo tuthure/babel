@@ -16,6 +16,10 @@ test('un visiteur est redirige vers la page de connexion de ladministration', fu
     $response = $this->get('/admin');
 
     $response->assertRedirect('/admin/login');
+
+    $loginRes = $this->get('/admin/login');
+    $loginRes->assertStatus(200)
+        ->assertSee('css/filament/filament/app.css');
 });
 
 test('un membre simple ne peut pas acceder a ladministration', function () {
