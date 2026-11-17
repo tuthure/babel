@@ -2,8 +2,12 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Api\Reseau\CollectionController;
 use App\Http\Controllers\Api\Reseau\IdentiteController;
 use App\Http\Controllers\Api\Reseau\PageController;
+use App\Http\Controllers\Api\Reseau\PagePopulaireController;
+use App\Http\Controllers\Api\Reseau\TexteBanniController;
+use App\Http\Middleware\ExigerJetonReseau;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -22,6 +26,14 @@ Route::middleware('throttle:api')->group(function () {
     Route::get('/pages/{adresse}', [PageController::class, 'lire']);
     Route::post('/lectures', [PageController::class, 'lectures']);
     Route::post('/recherches', [PageController::class, 'chercher']);
+
+    // Découverte (B3, B4)
+    Route::get('/collections', [CollectionController::class, 'index']);
+    Route::get('/collections/{id}', [CollectionController::class, 'show']);
+    Route::get('/pages-populaires', PagePopulaireController::class);
+
+    // Modération (B5, A6) - Réservée aux bibliothèques du réseau (jeton commun)
+    Route::get('/textes-bannis', TexteBanniController::class)->middleware(ExigerJetonReseau::class);
 });
 
 /*

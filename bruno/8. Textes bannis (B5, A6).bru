@@ -1,0 +1,15 @@
+meta {
+  name: 8. Textes bannis (B5, A6)
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{baseUrl}}/textes-bannis
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{networkToken}}
+}

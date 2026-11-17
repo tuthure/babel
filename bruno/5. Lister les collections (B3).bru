@@ -1,0 +1,16 @@
+meta {
+  name: 5. Lister les collections (B3)
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/collections?lot=1&taille=20
+  body: none
+  auth: none
+}
+
+params:query {
+  lot: 1
+  taille: 20
+}
