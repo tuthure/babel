@@ -1,0 +1,25 @@
+meta {
+  name: 9. Inscription (V19)
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{baseUrl}}/app/auth/inscription
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "pseudo": "lecteur_babel",
+    "email": "nouveau_lecteur@babel.test",
+    "mot_de_passe": "password123"
+  }
+}
+
+script:post-response {
+  if (res.getBody() && res.getBody().jeton) {
+    bru.setEnvVar("token", res.getBody().jeton);
+  }
+}

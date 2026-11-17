@@ -2,13 +2,14 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Api\App\AuthController;
+use App\Http\Controllers\Api\App\ProfilController;
 use App\Http\Controllers\Api\Reseau\CollectionController;
 use App\Http\Controllers\Api\Reseau\IdentiteController;
 use App\Http\Controllers\Api\Reseau\PageController;
 use App\Http\Controllers\Api\Reseau\PagePopulaireController;
 use App\Http\Controllers\Api\Reseau\TexteBanniController;
 use App\Http\Middleware\ExigerJetonReseau;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -40,10 +41,20 @@ Route::middleware('throttle:api')->group(function () {
 |--------------------------------------------------------------------------
 | Porte Application (/api/v1/app/...)
 |--------------------------------------------------------------------------
+| Routes appelées par l'application web Angular.
 */
 
 Route::prefix('app')->group(function () {
-    Route::get('/user', function (Request $request) {
-        return $request->user();
-    })->middleware('auth:sanctum');
+    // Authentification publique (V19, M1)
+    Route::post('/auth/inscription', [AuthController::class, 'inscription']);
+    Route::post('/auth/connexion', [AuthController::class, 'connexion']);
+
+    // Espace membre authentifié (Sanctum)
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::post('/auth/deconnexion', [AuthController::class, 'deconnexion']);
+
+        Route::get('/moi', [ProfilController::class, 'show']);
+        Route::patch('/moi', [ProfilController::class, 'update']);
+        Route::delete('/moi', [ProfilController::class, 'destroy']);
+    });
 });

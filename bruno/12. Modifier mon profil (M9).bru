@@ -1,0 +1,21 @@
+meta {
+  name: 12. Modifier mon profil (M9)
+  type: http
+  seq: 12
+}
+
+patch {
+  url: {{baseUrl}}/app/moi
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "pseudo": "mon_nouveau_pseudo"
+  }
+}

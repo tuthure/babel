@@ -1,0 +1,21 @@
+meta {
+  name: 14. Supprimer mon compte (M10)
+  type: http
+  seq: 14
+}
+
+delete {
+  url: {{baseUrl}}/app/moi
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "mot_de_passe": "password"
+  }
+}

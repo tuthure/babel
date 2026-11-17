@@ -1,0 +1,24 @@
+meta {
+  name: 10. Connexion (M1)
+  type: http
+  seq: 10
+}
+
+post {
+  url: {{baseUrl}}/app/auth/connexion
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "email": "membre@babel.test",
+    "mot_de_passe": "password"
+  }
+}
+
+script:post-response {
+  if (res.getBody() && res.getBody().jeton) {
+    bru.setEnvVar("token", res.getBody().jeton);
+  }
+}
