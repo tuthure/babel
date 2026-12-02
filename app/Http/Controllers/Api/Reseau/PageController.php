@@ -34,14 +34,23 @@ final class PageController extends Controller
     {
         $request->validate([
             'adresses' => ['required', 'array', 'min:1', 'max:50'],
-            'adresses.*' => ['required', 'string'],
         ]);
 
-        /** @var array<int, string> $adresses */
+        /** @var array<int, mixed> $adresses */
         $adresses = $request->input('adresses', []);
         $elements = [];
 
-        foreach ($adresses as $adresse) {
+        foreach ($adresses as $index => $adresse) {
+            if (! is_string($adresse)) {
+                return response()->json([
+                    'erreurs' => [[
+                        'code' => 'ERR_INVALID_PARAMETER',
+                        'champ' => "adresses.{$index}",
+                        'message' => 'Chaque adresse doit être une chaîne de caractères.',
+                    ]],
+                ], 422);
+            }
+
             try {
                 $texte = $moteur->lire($adresse);
                 $elements[] = [
@@ -75,7 +84,7 @@ final class PageController extends Controller
     public function chercher(Request $request, Moteur $moteur): JsonResponse
     {
         $mode = $request->input('mode');
-        if (!is_string($mode) || !in_array($mode, ['exact', 'bruit', 'page'], true)) {
+        if (! is_string($mode) || ! in_array($mode, ['exact', 'bruit', 'page'], true)) {
             return response()->json([
                 'erreurs' => [[
                     'code' => 'ERR_UNKNOWN_MODE',
@@ -85,7 +94,7 @@ final class PageController extends Controller
             ], 422);
         }
 
-        if (!$request->has('texte') || $request->input('texte') === null) {
+        if (! $request->has('texte') || $request->input('texte') === null) {
             return response()->json([
                 'erreurs' => [[
                     'code' => 'ERR_EMPTY_QUERY',

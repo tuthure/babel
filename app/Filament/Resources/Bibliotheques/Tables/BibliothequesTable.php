@@ -22,15 +22,23 @@ class BibliothequesTable
         return $table
             ->columns([
                 TextColumn::make('identifiant')
+                    ->label('Identifiant')
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('nom')
+                    ->label('Nom')
                     ->searchable(),
                 IconColumn::make('est_locale')
                     ->label('Locale')
                     ->boolean(),
                 TextColumn::make('etat')
+                    ->label('État')
                     ->badge()
+                    ->formatStateUsing(fn (string $state): string => match ($state) {
+                        'en_ligne' => 'En ligne',
+                        'hors_ligne' => 'Hors ligne',
+                        default => 'Inconnu',
+                    })
                     ->color(fn (string $state): string => match ($state) {
                         'en_ligne' => 'success',
                         'hors_ligne' => 'danger',
@@ -45,6 +53,7 @@ class BibliothequesTable
                     ->numeric()
                     ->sortable(),
                 TextColumn::make('dernier_contact_le')
+                    ->label('Dernier contact le')
                     ->dateTime()
                     ->sortable(),
             ])
@@ -64,7 +73,7 @@ class BibliothequesTable
                         }
 
                         try {
-                            $res = Http::timeout(2.0)->get(rtrim($record->url_actuelle, '/') . '/api/v1/identite');
+                            $res = Http::timeout(2.0)->get(rtrim($record->url_actuelle, '/').'/api/v1/identite');
                             if ($res->successful()) {
                                 $record->update([
                                     'etat' => 'en_ligne',

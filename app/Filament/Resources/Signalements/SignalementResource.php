@@ -18,6 +18,12 @@ class SignalementResource extends Resource
 {
     protected static ?string $model = Signalement::class;
 
+    protected static ?string $modelLabel = 'signalement';
+
+    protected static ?string $pluralModelLabel = 'signalements';
+
+    protected static ?string $navigationLabel = 'Signalements';
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
 
     public static function form(Schema $schema): Schema

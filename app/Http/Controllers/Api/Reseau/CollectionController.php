@@ -19,7 +19,7 @@ final class CollectionController extends Controller
         // Validation stricte des paramètres de découpage en lots (Règle 9 du contrat)
         if ($request->has('lot')) {
             $lotBrut = $request->input('lot');
-            if (!is_numeric($lotBrut) || (int) $lotBrut < 1 || (int) $lotBrut != $lotBrut) {
+            if (! is_numeric($lotBrut) || (int) $lotBrut < 1 || (int) $lotBrut != $lotBrut) {
                 return response()->json([
                     'erreurs' => [[
                         'code' => 'ERR_INVALID_PARAMETER',
@@ -32,7 +32,7 @@ final class CollectionController extends Controller
 
         if ($request->has('taille')) {
             $tailleBrut = $request->input('taille');
-            if (!is_numeric($tailleBrut) || (int) $tailleBrut < 1 || (int) $tailleBrut > 50 || (int) $tailleBrut != $tailleBrut) {
+            if (! is_numeric($tailleBrut) || (int) $tailleBrut < 1 || (int) $tailleBrut > 50 || (int) $tailleBrut != $tailleBrut) {
                 return response()->json([
                     'erreurs' => [[
                         'code' => 'ERR_INVALID_PARAMETER',
@@ -84,7 +84,7 @@ final class CollectionController extends Controller
     {
         $collection = Collection::with(['pages.adresse.bibliotheque'])->find($id);
 
-        if ($collection === null || !$collection->estVisiblePubliquement()) {
+        if ($collection === null || ! $collection->estVisiblePubliquement()) {
             return response()->json([
                 'erreurs' => [[
                     'code' => 'ERR_NOT_FOUND',
@@ -103,7 +103,7 @@ final class CollectionController extends Controller
             }
 
             $pagesVisibles[] = [
-                'position' => $pageCol->position,
+                'position' => (int) $pageCol->position,
                 'bibliotheque' => $adresse->bibliotheque->identifiant,
                 'adresse' => $adresse->canonique(),
             ];

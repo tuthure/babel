@@ -2,11 +2,8 @@
 
 declare(strict_types=1);
 
-use App\Models\Adresse;
 use App\Models\Bibliotheque;
 use App\Models\Collection;
-use App\Models\Recherche;
-use App\Models\TexteBanni;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
@@ -26,12 +23,14 @@ test('rechercher un texte valide via POST /app/recherches', function () {
 
     $response->assertStatus(200)
         ->assertJsonStructure([
+            'bibliotheque',
             'adresse',
             'texte_normalise',
             'mode',
         ]);
 
-    expect($response->json('mode'))->toBe('exact')
+    expect($response->json('bibliotheque'))->toBe(Bibliotheque::locale()->identifiant)
+        ->and($response->json('mode'))->toBe('exact')
         ->and($response->json('texte_normalise'))->toBe('bonjour babel');
 });
 

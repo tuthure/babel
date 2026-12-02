@@ -10,7 +10,6 @@ use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Notifications\Notification;
-use Filament\Tables\Columns\BadgeColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
@@ -21,13 +20,21 @@ class UsersTable
         return $table
             ->columns([
                 TextColumn::make('pseudo')
+                    ->label('Pseudo')
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('email')
+                    ->label('Email')
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('role')
+                    ->label('Rôle')
                     ->badge()
+                    ->formatStateUsing(fn (string $state): string => match ($state) {
+                        'admin' => 'Admin',
+                        'membre' => 'Membre',
+                        default => $state,
+                    })
                     ->color(fn (string $state): string => match ($state) {
                         'admin' => 'danger',
                         default => 'info',
@@ -40,6 +47,7 @@ class UsersTable
                     ->color(fn ($state) => $state ? 'danger' : 'success')
                     ->sortable(),
                 TextColumn::make('derniere_connexion_le')
+                    ->label('Dernière connexion le')
                     ->dateTime()
                     ->sortable(),
                 TextColumn::make('created_at')

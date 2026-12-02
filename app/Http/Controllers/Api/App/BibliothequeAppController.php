@@ -51,7 +51,7 @@ final class BibliothequeAppController extends Controller
     {
         if ($request->has('lot')) {
             $lotBrut = $request->input('lot');
-            if (!is_numeric($lotBrut) || (int) $lotBrut < 1 || (int) $lotBrut != $lotBrut) {
+            if (! is_numeric($lotBrut) || (int) $lotBrut < 1 || (int) $lotBrut != $lotBrut) {
                 return response()->json([
                     'erreurs' => [[
                         'code' => 'ERR_INVALID_PARAMETER',
@@ -65,7 +65,7 @@ final class BibliothequeAppController extends Controller
 
         if ($request->has('taille')) {
             $tailleBrut = $request->input('taille');
-            if (!is_numeric($tailleBrut) || (int) $tailleBrut < 1 || (int) $tailleBrut > 50 || (int) $tailleBrut != $tailleBrut) {
+            if (! is_numeric($tailleBrut) || (int) $tailleBrut < 1 || (int) $tailleBrut > 50 || (int) $tailleBrut != $tailleBrut) {
                 return response()->json([
                     'erreurs' => [[
                         'code' => 'ERR_INVALID_PARAMETER',
@@ -120,7 +120,7 @@ final class BibliothequeAppController extends Controller
 
         // Appel distant
         try {
-            $url = rtrim($biblio->url_actuelle, '/') . '/api/v1/collections';
+            $url = rtrim($biblio->url_actuelle, '/').'/api/v1/collections';
             $res = Http::timeout(2.0)->get($url, [
                 'lot' => $lot,
                 'taille' => $taille,
@@ -149,7 +149,7 @@ final class BibliothequeAppController extends Controller
             return response()->json($res->json(), 404);
         }
 
-        if (!$res->successful()) {
+        if (! $res->successful()) {
             return response()->json([
                 'erreurs' => [[
                     'code' => 'ERR_PEER_UNREACHABLE',
@@ -181,7 +181,7 @@ final class BibliothequeAppController extends Controller
         if ($biblio->est_locale) {
             $collection = Collection::with(['pages.adresse.bibliotheque'])->find($id);
 
-            if ($collection === null || !$collection->estVisiblePubliquement()) {
+            if ($collection === null || ! $collection->estVisiblePubliquement()) {
                 return response()->json([
                     'erreurs' => [[
                         'code' => 'ERR_NOT_FOUND',
@@ -217,7 +217,7 @@ final class BibliothequeAppController extends Controller
 
         // Appel distant
         try {
-            $url = rtrim($biblio->url_actuelle, '/') . '/api/v1/collections/' . $id;
+            $url = rtrim($biblio->url_actuelle, '/').'/api/v1/collections/'.$id;
             $res = Http::timeout(2.0)->get($url);
         } catch (\Throwable) {
             return response()->json([
@@ -243,7 +243,7 @@ final class BibliothequeAppController extends Controller
             return response()->json($res->json(), 404);
         }
 
-        if (!$res->successful()) {
+        if (! $res->successful()) {
             return response()->json([
                 'erreurs' => [[
                     'code' => 'ERR_PEER_UNREACHABLE',
@@ -256,7 +256,7 @@ final class BibliothequeAppController extends Controller
         $data = $res->json();
 
         // Règle contrat : retrait des pages contenant un texte banni local appliqué
-        $bannis = TexteBanni::whereNotNull('applique_le')->pluck('texte');
+        $bannis = TexteBanni::where('statut', 'applique')->pluck('texte');
         if ($bannis->isNotEmpty() && isset($data['pages']) && is_array($data['pages'])) {
             $filteredPages = [];
             foreach ($data['pages'] as $p) {
@@ -275,7 +275,7 @@ final class BibliothequeAppController extends Controller
                         // ignore
                     }
                 }
-                if (!$hasBanni) {
+                if (! $hasBanni) {
                     $filteredPages[] = $p;
                 }
             }
@@ -293,7 +293,7 @@ final class BibliothequeAppController extends Controller
     {
         if ($request->has('taille')) {
             $tailleBrut = $request->input('taille');
-            if (!is_numeric($tailleBrut) || (int) $tailleBrut < 1 || (int) $tailleBrut > 50 || (int) $tailleBrut != $tailleBrut) {
+            if (! is_numeric($tailleBrut) || (int) $tailleBrut < 1 || (int) $tailleBrut > 50 || (int) $tailleBrut != $tailleBrut) {
                 return response()->json([
                     'erreurs' => [[
                         'code' => 'ERR_INVALID_PARAMETER',
@@ -343,7 +343,7 @@ final class BibliothequeAppController extends Controller
 
         // Appel distant
         try {
-            $url = rtrim($biblio->url_actuelle, '/') . '/api/v1/pages-populaires';
+            $url = rtrim($biblio->url_actuelle, '/').'/api/v1/pages-populaires';
             $res = Http::timeout(2.0)->get($url, [
                 'taille' => $taille,
             ]);
@@ -367,7 +367,7 @@ final class BibliothequeAppController extends Controller
             ], 503);
         }
 
-        if (!$res->successful()) {
+        if (! $res->successful()) {
             return response()->json([
                 'erreurs' => [[
                     'code' => 'ERR_PEER_UNREACHABLE',
@@ -380,7 +380,7 @@ final class BibliothequeAppController extends Controller
         $data = $res->json();
 
         // Règle contrat : filtrer les pages qui contiennent un texte banni local appliqué
-        $bannis = TexteBanni::whereNotNull('applique_le')->pluck('texte');
+        $bannis = TexteBanni::where('statut', 'applique')->pluck('texte');
         if ($bannis->isNotEmpty() && isset($data['elements']) && is_array($data['elements'])) {
             $filteredElements = [];
             foreach ($data['elements'] as $elem) {
@@ -399,7 +399,7 @@ final class BibliothequeAppController extends Controller
                         // ignore
                     }
                 }
-                if (!$hasBanni) {
+                if (! $hasBanni) {
                     $filteredElements[] = $elem;
                 }
             }

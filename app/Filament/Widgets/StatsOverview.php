@@ -40,7 +40,7 @@ class StatsOverview extends StatsOverviewWidget
                 ->descriptionIcon('heroicon-m-book-open')
                 ->color('info'),
 
-            Stat::make('Textes bannis', (string) TexteBanni::whereNotNull('applique_le')->count())
+            Stat::make('Textes bannis', (string) TexteBanni::where('statut', 'applique')->count())
                 ->description('Filtres actifs')
                 ->descriptionIcon('heroicon-m-shield-exclamation')
                 ->color('warning'),

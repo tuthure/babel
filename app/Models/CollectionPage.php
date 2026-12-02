@@ -22,6 +22,13 @@ class CollectionPage extends Model
 
     public $incrementing = false;
 
+    protected function casts(): array
+    {
+        return [
+            'position' => 'integer',
+        ];
+    }
+
     /**
      * @return BelongsTo<Collection, $this>
      */

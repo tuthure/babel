@@ -20,18 +20,19 @@ class SignalementsTable
         return $table
             ->columns([
                 TextColumn::make('id')
+                    ->label('ID')
                     ->sortable(),
                 TextColumn::make('type_cible')
                     ->label('Type de cible')
                     ->state(function (Signalement $record): string {
                         if ($record->annotation_id !== null) {
-                            return 'Annotation #' . $record->annotation_id;
+                            return 'Annotation #'.$record->annotation_id;
                         }
                         if ($record->collection_id !== null) {
-                            return 'Collection #' . $record->collection_id;
+                            return 'Collection #'.$record->collection_id;
                         }
                         if ($record->lien_court_id !== null) {
-                            return 'Lien court (' . ($record->lienCourt?->slug ?? $record->lien_court_id) . ')';
+                            return 'Lien court ('.($record->lienCourt?->slug ?? $record->lien_court_id).')';
                         }
 
                         return 'Inconnue';
@@ -39,10 +40,18 @@ class SignalementsTable
                     ->badge()
                     ->color('info'),
                 TextColumn::make('motif')
+                    ->label('Motif')
                     ->limit(50)
                     ->searchable(),
                 TextColumn::make('statut')
+                    ->label('Statut')
                     ->badge()
+                    ->formatStateUsing(fn (string $state): string => match ($state) {
+                        'en_attente' => 'En attente',
+                        'traite' => 'Traité',
+                        'rejete' => 'Rejeté',
+                        default => $state,
+                    })
                     ->color(fn (string $state): string => match ($state) {
                         'en_attente' => 'warning',
                         'traite' => 'success',

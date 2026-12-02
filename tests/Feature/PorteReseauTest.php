@@ -89,6 +89,7 @@ test('POST /api/v1/lectures lit plusieurs pages en un seul appel (B1)', function
     $response = $this->postJson('/api/v1/lectures', [
         'adresses' => [
             '0-w1-s1-v1:1',
+            '', // Chaîne vide : erreur de syntaxe à sa place, statut 200
             '0-w9-s1-v1:1', // Erreur out of bounds
         ],
     ]);
@@ -99,6 +100,7 @@ test('POST /api/v1/lectures lit plusieurs pages en un seul appel (B1)', function
             'elements' => [
                 ['adresse', 'texte', 'erreurs'],
                 ['adresse', 'texte', 'erreurs'],
+                ['adresse', 'texte', 'erreurs'],
             ],
         ]);
 
@@ -106,8 +108,12 @@ test('POST /api/v1/lectures lit plusieurs pages en un seul appel (B1)', function
     expect($elements[0]['texte'])->not->toBeNull();
     expect($elements[0]['erreurs'])->toBeNull();
 
+    expect($elements[1]['adresse'])->toBe('');
     expect($elements[1]['texte'])->toBeNull();
-    expect($elements[1]['erreurs'][0]['code'])->toBe('ERR_OUT_OF_BOUNDS');
+    expect($elements[1]['erreurs'][0]['code'])->toBe('ERR_INVALID_ADDRESS_SYNTAX');
+
+    expect($elements[2]['texte'])->toBeNull();
+    expect($elements[2]['erreurs'][0]['code'])->toBe('ERR_OUT_OF_BOUNDS');
 });
 
 test('POST /api/v1/recherches cherche un texte et renvoie son adresse (B2, F2)', function () {

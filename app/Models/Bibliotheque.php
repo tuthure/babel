@@ -43,11 +43,13 @@ class Bibliotheque extends Model
      */
     public static function locale(): self
     {
+        $identifiant = (string) config('babel.identifiant', 'locale');
+
         /** @var self $locale */
         $locale = self::firstOrCreate(
             ['est_locale' => true],
             [
-                'identifiant' => config('babel.identifiant', 'locale'),
+                'identifiant' => $identifiant,
                 'nom' => config('babel.nom', 'Ma Bibliothèque de Babel'),
                 'description' => config('babel.description', ''),
                 'url_actuelle' => config('app.url', 'http://localhost:8000'),
@@ -55,6 +57,10 @@ class Bibliotheque extends Model
                 'etat' => 'en_ligne',
             ]
         );
+
+        if ($locale->identifiant !== $identifiant) {
+            $locale->update(['identifiant' => $identifiant]);
+        }
 
         return $locale;
     }

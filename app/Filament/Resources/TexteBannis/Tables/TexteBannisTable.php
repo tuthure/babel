@@ -20,10 +20,19 @@ class TexteBannisTable
         return $table
             ->columns([
                 TextColumn::make('texte')
+                    ->label('Texte')
                     ->searchable()
                     ->limit(60),
                 TextColumn::make('statut')
+                    ->label('Statut')
                     ->badge()
+                    ->formatStateUsing(fn (string $state): string => match ($state) {
+                        'propose' => 'Proposé',
+                        'applique' => 'Appliqué',
+                        'suspendu' => 'Suspendu',
+                        'rejete' => 'Rejeté',
+                        default => $state,
+                    })
                     ->color(fn (string $state): string => match ($state) {
                         'applique' => 'danger',
                         'suspendu' => 'warning',
@@ -35,6 +44,7 @@ class TexteBannisTable
                     ->placeholder('Bibliothèque locale')
                     ->sortable(),
                 TextColumn::make('motif')
+                    ->label('Motif')
                     ->limit(40)
                     ->placeholder('Non spécifié'),
                 TextColumn::make('decide_le')
@@ -42,6 +52,7 @@ class TexteBannisTable
                     ->dateTime()
                     ->sortable(),
                 TextColumn::make('created_at')
+                    ->label('Créé le')
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),

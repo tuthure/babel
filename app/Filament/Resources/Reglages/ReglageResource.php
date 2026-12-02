@@ -18,6 +18,12 @@ class ReglageResource extends Resource
 {
     protected static ?string $model = Reglage::class;
 
+    protected static ?string $modelLabel = 'réglage';
+
+    protected static ?string $pluralModelLabel = 'réglages';
+
+    protected static ?string $navigationLabel = 'Réglages';
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
 
     public static function form(Schema $schema): Schema

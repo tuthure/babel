@@ -18,6 +18,12 @@ class BibliothequeResource extends Resource
 {
     protected static ?string $model = Bibliotheque::class;
 
+    protected static ?string $modelLabel = 'bibliothèque';
+
+    protected static ?string $pluralModelLabel = 'bibliothèques';
+
+    protected static ?string $navigationLabel = 'Bibliothèques';
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
 
     public static function form(Schema $schema): Schema

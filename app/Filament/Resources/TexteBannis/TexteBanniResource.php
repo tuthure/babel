@@ -18,6 +18,12 @@ class TexteBanniResource extends Resource
 {
     protected static ?string $model = TexteBanni::class;
 
+    protected static ?string $modelLabel = 'texte banni';
+
+    protected static ?string $pluralModelLabel = 'textes bannis';
+
+    protected static ?string $navigationLabel = 'Textes bannis';
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
 
     public static function form(Schema $schema): Schema

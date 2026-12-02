@@ -8,7 +8,6 @@ use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
-use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -21,12 +20,20 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        // Piège 1 : ne pas retirer les espaces en bord de ces champs
+        $middleware->trustProxies(at: '*');
+
+        // Piège 1 : ne pas retirer les espaces en bord de ces champs (ni sur /lectures)
         $middleware->trimStrings(except: [
             'texte',
             'passage',
             'mot_de_passe',
             'mot_de_passe_actuel',
+            fn (Request $request): bool => $request->is('api/v1/lectures'),
+        ]);
+
+        // Préserver les chaînes vides dans POST /lectures pour renvoyer l'erreur à leur place (B1)
+        $middleware->convertEmptyStringsToNull(except: [
+            fn (Request $request): bool => $request->is('api/v1/lectures'),
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

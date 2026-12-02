@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Api\App;
 
 use App\Http\Controllers\Controller;
 use App\Models\ActiviteJour;
+use App\Models\Bibliotheque;
 use App\Models\Recherche;
 use App\Models\User;
 use App\Services\NormaliseurTexte;
@@ -22,7 +23,7 @@ final class RechercheAppController extends Controller
     public function chercher(Request $request, Moteur $moteur): JsonResponse
     {
         $mode = $request->input('mode');
-        if (!is_string($mode) || !in_array($mode, ['exact', 'bruit', 'page'], true)) {
+        if (! is_string($mode) || ! in_array($mode, ['exact', 'bruit', 'page'], true)) {
             return response()->json([
                 'erreurs' => [[
                     'code' => 'ERR_UNKNOWN_MODE',
@@ -32,7 +33,7 @@ final class RechercheAppController extends Controller
             ], 422);
         }
 
-        if (!$request->has('texte') || $request->input('texte') === null) {
+        if (! $request->has('texte') || $request->input('texte') === null) {
             return response()->json([
                 'erreurs' => [[
                     'code' => 'ERR_EMPTY_QUERY',
@@ -95,9 +96,10 @@ final class RechercheAppController extends Controller
         ActiviteJour::enregistrerRecherche();
 
         return response()->json([
-            'adresse' => $adresse,
+            'bibliotheque' => Bibliotheque::locale()->identifiant,
             'texte_normalise' => $texteNormalise,
             'mode' => $mode,
+            'adresse' => $adresse,
         ]);
     }
 
@@ -111,7 +113,7 @@ final class RechercheAppController extends Controller
 
         if ($request->has('lot')) {
             $lotBrut = $request->input('lot');
-            if (!is_numeric($lotBrut) || (int) $lotBrut < 1 || (int) $lotBrut != $lotBrut) {
+            if (! is_numeric($lotBrut) || (int) $lotBrut < 1 || (int) $lotBrut != $lotBrut) {
                 return response()->json([
                     'erreurs' => [[
                         'code' => 'ERR_INVALID_PARAMETER',
@@ -125,7 +127,7 @@ final class RechercheAppController extends Controller
 
         if ($request->has('taille')) {
             $tailleBrut = $request->input('taille');
-            if (!is_numeric($tailleBrut) || (int) $tailleBrut < 1 || (int) $tailleBrut > 50 || (int) $tailleBrut != $tailleBrut) {
+            if (! is_numeric($tailleBrut) || (int) $tailleBrut < 1 || (int) $tailleBrut > 50 || (int) $tailleBrut != $tailleBrut) {
                 return response()->json([
                     'erreurs' => [[
                         'code' => 'ERR_INVALID_PARAMETER',

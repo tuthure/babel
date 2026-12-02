@@ -28,7 +28,7 @@ final class LienCourtController extends Controller
     public function store(Request $request, Moteur $moteur): JsonResponse
     {
         $cible = $request->input('cible');
-        if (!is_array($cible)) {
+        if (! is_array($cible)) {
             return response()->json([
                 'erreurs' => [[
                     'code' => 'ERR_INVALID_PARAMETER',
@@ -39,7 +39,7 @@ final class LienCourtController extends Controller
         }
 
         $type = $cible['type'] ?? null;
-        if (!is_string($type) || !in_array($type, ['adresse', 'collection'], true)) {
+        if (! is_string($type) || ! in_array($type, ['adresse', 'collection'], true)) {
             return response()->json([
                 'erreurs' => [[
                     'code' => 'ERR_INVALID_PARAMETER',
@@ -59,7 +59,7 @@ final class LienCourtController extends Controller
 
         if ($type === 'adresse') {
             $adresseInput = $cible['adresse'] ?? null;
-            if (!is_string($adresseInput) || trim($adresseInput) === '') {
+            if (! is_string($adresseInput) || trim($adresseInput) === '') {
                 return response()->json([
                     'erreurs' => [[
                         'code' => 'ERR_INVALID_PARAMETER',
@@ -69,8 +69,11 @@ final class LienCourtController extends Controller
                 ], 422);
             }
 
-            $biblioIdentifiant = $cible['bibliotheque'] ?? config('babel.identifiant', 'locale');
-            $bibliotheque = Bibliotheque::where('identifiant', $biblioIdentifiant)->first();
+            $locale = Bibliotheque::locale();
+            $biblioIdentifiant = $cible['bibliotheque'] ?? null;
+            $bibliotheque = ($biblioIdentifiant === null || $biblioIdentifiant === '')
+                ? $locale
+                : Bibliotheque::where('identifiant', $biblioIdentifiant)->first();
             if ($bibliotheque === null) {
                 return response()->json([
                     'erreurs' => [[
@@ -86,7 +89,7 @@ final class LienCourtController extends Controller
 
             // Contrôle préalable de la syntaxe et des bornes
             try {
-                AdresseMoteur::analyser($estPage ? $adresseInput : $adresseInput . ':1');
+                AdresseMoteur::analyser($estPage ? $adresseInput : $adresseInput.':1');
             } catch (ErreurMoteur $e) {
                 $errs = array_map(function (array $err): array {
                     $err['champ'] = 'cible.adresse';
@@ -100,7 +103,7 @@ final class LienCourtController extends Controller
 
             $passage = $request->input('passage');
             if ($passage !== null) {
-                if (!$estPage) {
+                if (! $estPage) {
                     return response()->json([
                         'erreurs' => [[
                             'code' => 'ERR_INVALID_PARAMETER',
@@ -110,7 +113,7 @@ final class LienCourtController extends Controller
                     ], 422);
                 }
 
-                if (!is_string($passage) || mb_strlen($passage) > 3200) {
+                if (! is_string($passage) || mb_strlen($passage) > 3200) {
                     return response()->json([
                         'erreurs' => [[
                             'code' => 'ERR_INVALID_PARAMETER',
@@ -122,7 +125,7 @@ final class LienCourtController extends Controller
 
                 // Vérification que le passage figure bien dans la page
                 $textePage = $moteur->lire($adresseInput);
-                if (!str_contains($textePage, $passage)) {
+                if (! str_contains($textePage, $passage)) {
                     return response()->json([
                         'erreurs' => [[
                             'code' => 'ERR_INVALID_PARAMETER',
@@ -137,7 +140,7 @@ final class LienCourtController extends Controller
         } else {
             // type === 'collection'
             $colId = $cible['id'] ?? null;
-            if ($colId === null || (!is_string($colId) && !is_int($colId))) {
+            if ($colId === null || (! is_string($colId) && ! is_int($colId))) {
                 return response()->json([
                     'erreurs' => [[
                         'code' => 'ERR_INVALID_PARAMETER',
@@ -158,7 +161,7 @@ final class LienCourtController extends Controller
                 ], 404);
             }
 
-            if (!$collectionModel->est_publique && ($user === null || $collectionModel->utilisateur_id !== $user->id)) {
+            if (! $collectionModel->est_publique && ($user === null || $collectionModel->utilisateur_id !== $user->id)) {
                 return response()->json([
                     'erreurs' => [[
                         'code' => 'ERR_NOT_FOUND',
@@ -183,7 +186,7 @@ final class LienCourtController extends Controller
         $dureeMaxJours = (int) Reglage::lire('duree_lien_visiteur_jours', '30');
         if ($user === null) {
             // Visiteur : expiration obligatoire
-            if (!$request->has('expire_le') || $request->input('expire_le') === null) {
+            if (! $request->has('expire_le') || $request->input('expire_le') === null) {
                 $expireLe = now()->addDays($dureeMaxJours);
             } else {
                 try {
@@ -320,7 +323,7 @@ final class LienCourtController extends Controller
                 ], 404);
             }
 
-            if (!$col->est_publique) {
+            if (! $col->est_publique) {
                 /** @var User|null $user */
                 $user = $request->user('sanctum');
                 if ($user === null || $col->utilisateur_id !== $user->id) {
@@ -372,7 +375,7 @@ final class LienCourtController extends Controller
             }
 
             if ($adr->page !== null) {
-                $bannis = TexteBanni::whereNotNull('applique_le')->pluck('texte');
+                $bannis = TexteBanni::where('statut', 'applique')->pluck('texte');
                 if ($bannis->isNotEmpty()) {
                     $pageTexte = $moteur->lire($adr->canonique());
                     foreach ($bannis as $banni) {
@@ -382,7 +385,7 @@ final class LienCourtController extends Controller
                                     'code' => 'ERR_NOT_FOUND',
                                     'champ' => 'adresse',
                                     'message' => 'Cette ressource n\'existe pas ou n\'est pas visible.',
-                                ]] ,
+                                ]],
                             ], 404);
                         }
                     }
@@ -419,7 +422,7 @@ final class LienCourtController extends Controller
 
         if ($request->has('lot')) {
             $lotBrut = $request->input('lot');
-            if (!is_numeric($lotBrut) || (int) $lotBrut < 1 || (int) $lotBrut != $lotBrut) {
+            if (! is_numeric($lotBrut) || (int) $lotBrut < 1 || (int) $lotBrut != $lotBrut) {
                 return response()->json([
                     'erreurs' => [[
                         'code' => 'ERR_INVALID_PARAMETER',
@@ -433,7 +436,7 @@ final class LienCourtController extends Controller
 
         if ($request->has('taille')) {
             $tailleBrut = $request->input('taille');
-            if (!is_numeric($tailleBrut) || (int) $tailleBrut < 1 || (int) $tailleBrut > 50 || (int) $tailleBrut != $tailleBrut) {
+            if (! is_numeric($tailleBrut) || (int) $tailleBrut < 1 || (int) $tailleBrut > 50 || (int) $tailleBrut != $tailleBrut) {
                 return response()->json([
                     'erreurs' => [[
                         'code' => 'ERR_INVALID_PARAMETER',
