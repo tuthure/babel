@@ -1,0 +1,45 @@
+name: Tests
+
+on:
+  push:
+    branches: [master, main]
+    tags: ['*']
+  pull_request:
+    branches: [master, main]
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+
+      - name: Configurer PHP 8.5
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: mbstring, pdo_sqlite, sqlite3, gmp, bcmath, curl, openssl
+          coverage: none
+
+      - name: Cache Composer
+        uses: actions/cache@v4
+        with:
+          path: vendor
+          key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.lock') }}
+          restore-keys: ${{ runner.os }}-composer-
+
+      - name: Installer les dépendances Composer
+        run: composer install --prefer-dist --no-progress --no-interaction
+
+      - name: Préparer l'environnement de test
+        run: |
+          cp .env.example .env
+          php artisan key:generate --no-interaction
+          php artisan babel:cle --no-interaction
+
+      - name: Vérifier le style de code (Pint)
+        run: vendor/bin/pint --test
+
+      - name: Lancer la suite de tests (Pest)
+        run: php artisan test --compact
