@@ -12,6 +12,11 @@
 /.phpunit.cache
 /.vscode
 /.zed
+/.agents/
+/AGENTS.md
+/CLAUDE.md
+/boost.json
+/.mcp.json
 /auth.json
 /node_modules
 /public/build
