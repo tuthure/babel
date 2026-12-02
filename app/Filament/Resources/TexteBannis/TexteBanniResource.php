@@ -24,7 +24,7 @@ class TexteBanniResource extends Resource
 
     protected static ?string $navigationLabel = 'Textes bannis';
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedShieldExclamation;
 
     public static function form(Schema $schema): Schema
     {

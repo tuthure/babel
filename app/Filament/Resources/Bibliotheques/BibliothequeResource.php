@@ -24,7 +24,7 @@ class BibliothequeResource extends Resource
 
     protected static ?string $navigationLabel = 'Bibliothèques';
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBuildingLibrary;
 
     public static function form(Schema $schema): Schema
     {

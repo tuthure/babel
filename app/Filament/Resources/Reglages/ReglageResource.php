@@ -24,7 +24,7 @@ class ReglageResource extends Resource
 
     protected static ?string $navigationLabel = 'Réglages';
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCog6Tooth;
 
     public static function form(Schema $schema): Schema
     {

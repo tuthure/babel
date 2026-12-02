@@ -24,7 +24,7 @@ class SignalementResource extends Resource
 
     protected static ?string $navigationLabel = 'Signalements';
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedFlag;
 
     public static function form(Schema $schema): Schema
     {
