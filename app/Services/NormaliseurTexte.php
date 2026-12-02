@@ -15,8 +15,8 @@ final class NormaliseurTexte
      * 4. réduire les espaces consécutives à une seule (sauf en mode page) ;
      * 5. retirer les espaces du début et de la fin (sauf en mode page).
      *
-     * @param string $texte Le texte brut
-     * @param string $mode Le mode de recherche ('exact', 'bruit' ou 'page')
+     * @param  string  $texte  Le texte brut
+     * @param  string  $mode  Le mode de recherche ('exact', 'bruit' ou 'page')
      * @return string Le texte normalisé
      */
     public static function normaliser(string $texte, string $mode = 'exact'): string
