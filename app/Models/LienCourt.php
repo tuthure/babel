@@ -52,7 +52,7 @@ class LienCourt extends Model
 
     public function estVisible(): bool
     {
-        return $this->masque_le === null && !$this->estExpire();
+        return $this->masque_le === null && ! $this->estExpire();
     }
 
     /**

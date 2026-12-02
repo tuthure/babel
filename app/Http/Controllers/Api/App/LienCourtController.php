@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\App;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\LotPaginationRequest;
+use App\Http\Resources\LienCourtResource;
 use App\Models\Adresse;
 use App\Models\Bibliotheque;
 use App\Models\Collection;
@@ -19,6 +21,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Gate;
 
 final class LienCourtController extends Controller
 {
@@ -265,22 +268,11 @@ final class LienCourtController extends Controller
             'expire_le' => $expireLe,
         ]);
 
-        return response()->json([
-            'slug' => $lienCourt->slug,
-            'cible' => $type === 'adresse' ? [
-                'type' => 'adresse',
-                'bibliotheque' => $bibliotheque->identifiant,
-                'adresse' => $adresseModel->canonique(),
-                'niveau' => $niveau,
-            ] : [
-                'type' => 'collection',
-                'id' => (string) $collectionModel->id,
-            ],
-            'passage' => $lienCourt->passage,
-            'visites' => 0,
-            'expire_le' => $lienCourt->expire_le?->toIso8601String(),
-            'cree_le' => $lienCourt->created_at->toIso8601String(),
-        ], 201);
+        $lienCourt->load(['adresse.bibliotheque', 'collection']);
+
+        return (new LienCourtResource($lienCourt))
+            ->response()
+            ->setStatusCode(201);
     }
 
     /**
@@ -313,28 +305,10 @@ final class LienCourtController extends Controller
 
         if ($lienCourt->collection_id !== null) {
             $col = $lienCourt->collection;
-            if ($col === null || $col->masque_le !== null) {
-                return response()->json([
-                    'erreurs' => [[
-                        'code' => 'ERR_NOT_FOUND',
-                        'champ' => 'id',
-                        'message' => 'Cette ressource n\'existe pas ou n\'est pas visible.',
-                    ]],
-                ], 404);
-            }
-
-            if (! $col->est_publique) {
-                /** @var User|null $user */
-                $user = $request->user('sanctum');
-                if ($user === null || $col->utilisateur_id !== $user->id) {
-                    return response()->json([
-                        'erreurs' => [[
-                            'code' => 'ERR_NOT_FOUND',
-                            'champ' => 'id',
-                            'message' => 'Cette ressource n\'existe pas ou n\'est pas visible.',
-                        ]],
-                    ], 404);
-                }
+            /** @var User|null $user */
+            $user = $request->user('sanctum');
+            if ($col === null || ! Gate::forUser($user)->allows('view', $col)) {
+                return $this->introuvable('id');
             }
 
             $pagesVisibles = [];
@@ -415,38 +389,12 @@ final class LienCourtController extends Controller
     /**
      * M11 : Lister mes liens courts (route GET /app/moi/liens-courts).
      */
-    public function mesLiensCourts(Request $request): JsonResponse
+    public function mesLiensCourts(LotPaginationRequest $request): JsonResponse
     {
         /** @var User $user */
         $user = $request->user();
-
-        if ($request->has('lot')) {
-            $lotBrut = $request->input('lot');
-            if (! is_numeric($lotBrut) || (int) $lotBrut < 1 || (int) $lotBrut != $lotBrut) {
-                return response()->json([
-                    'erreurs' => [[
-                        'code' => 'ERR_INVALID_PARAMETER',
-                        'champ' => 'lot',
-                        'message' => 'Le numéro du lot doit être supérieur ou égal à 1.',
-                    ]],
-                ], 422);
-            }
-        }
-        $lot = max(1, (int) $request->input('lot', 1));
-
-        if ($request->has('taille')) {
-            $tailleBrut = $request->input('taille');
-            if (! is_numeric($tailleBrut) || (int) $tailleBrut < 1 || (int) $tailleBrut > 50 || (int) $tailleBrut != $tailleBrut) {
-                return response()->json([
-                    'erreurs' => [[
-                        'code' => 'ERR_INVALID_PARAMETER',
-                        'champ' => 'taille',
-                        'message' => 'La taille doit être comprise entre 1 et 50.',
-                    ]],
-                ], 422);
-            }
-        }
-        $taille = max(1, min(50, (int) $request->input('taille', 20)));
+        $lot = $request->lot();
+        $taille = $request->taille();
 
         $query = LienCourt::with(['adresse.bibliotheque', 'collection'])
             ->where('utilisateur_id', $user->id)
@@ -455,36 +403,11 @@ final class LienCourtController extends Controller
         $total = $query->count();
         $liens = $query->skip(($lot - 1) * $taille)->take($taille)->get();
 
-        $elements = $liens->map(function (LienCourt $l): array {
-            if ($l->collection_id !== null) {
-                $cible = [
-                    'type' => 'collection',
-                    'id' => (string) $l->collection_id,
-                ];
-            } else {
-                $cible = [
-                    'type' => 'adresse',
-                    'bibliotheque' => $l->adresse->bibliotheque->identifiant,
-                    'adresse' => $l->adresse->canonique(),
-                    'niveau' => $l->adresse->estUnLivre() ? 'livre' : 'page',
-                ];
-            }
-
-            return [
-                'slug' => $l->slug,
-                'cible' => $cible,
-                'passage' => $l->passage,
-                'visites' => (int) $l->visites,
-                'expire_le' => $l->expire_le?->toIso8601String(),
-                'cree_le' => $l->created_at->toIso8601String(),
-            ];
-        })->values()->all();
-
         return response()->json([
             'lot' => $lot,
             'taille' => $taille,
             'total' => $total,
-            'elements' => $elements,
+            'elements' => LienCourtResource::collection($liens),
         ]);
     }
 
@@ -496,15 +419,9 @@ final class LienCourtController extends Controller
         /** @var User $user */
         $user = $request->user();
 
-        $lien = LienCourt::where('slug', $slug)->where('utilisateur_id', $user->id)->first();
-        if ($lien === null) {
-            return response()->json([
-                'erreurs' => [[
-                    'code' => 'ERR_NOT_FOUND',
-                    'champ' => 'slug',
-                    'message' => 'Lien court introuvable.',
-                ]],
-            ], 404);
+        $lien = LienCourt::where('slug', $slug)->first();
+        if ($lien === null || $user->cannot('delete', $lien)) {
+            return $this->introuvable('slug', 'Lien court introuvable.');
         }
 
         $lien->delete();

@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\App;
 
+use App\Events\RechercheReseauTerminee;
 use App\Http\Controllers\Controller;
+use App\Jobs\InterrogerPairRecherche;
 use App\Models\ActiviteJour;
 use App\Models\Bibliotheque;
 use App\Models\Recherche;
@@ -23,7 +25,7 @@ final class RechercheReseauController extends Controller
     public function lancer(Request $request, Moteur $moteur): JsonResponse
     {
         $identifiant = $request->input('identifiant');
-        if (!is_string($identifiant) || !preg_match('/\A[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\z/i', $identifiant)) {
+        if (! is_string($identifiant) || ! preg_match('/\A[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\z/i', $identifiant)) {
             return response()->json([
                 'erreurs' => [[
                     'code' => 'ERR_INVALID_PARAMETER',
@@ -36,7 +38,7 @@ final class RechercheReseauController extends Controller
         if (Cache::has("recherche_reseau:{$identifiant}")) {
             return response()->json([
                 'erreurs' => [[
-                    'code' => 'ERR_CONFLICT',
+                    'code' => 'ERR_ALREADY_EXISTS',
                     'champ' => 'identifiant',
                     'message' => 'Une recherche réseau avec cet identifiant est déjà en cours ou récente.',
                 ]],
@@ -44,7 +46,7 @@ final class RechercheReseauController extends Controller
         }
 
         $mode = $request->input('mode');
-        if (!is_string($mode) || !in_array($mode, ['exact', 'bruit', 'page'], true)) {
+        if (! is_string($mode) || ! in_array($mode, ['exact', 'bruit', 'page'], true)) {
             return response()->json([
                 'erreurs' => [[
                     'code' => 'ERR_UNKNOWN_MODE',
@@ -54,7 +56,7 @@ final class RechercheReseauController extends Controller
             ], 422);
         }
 
-        if (!$request->has('texte') || $request->input('texte') === null) {
+        if (! $request->has('texte') || $request->input('texte') === null) {
             return response()->json([
                 'erreurs' => [[
                     'code' => 'ERR_EMPTY_QUERY',
@@ -101,9 +103,17 @@ final class RechercheReseauController extends Controller
             }
         }
 
-        // Pairs en ligne et hors ligne
-        $peersEnLigne = Bibliotheque::where('est_locale', false)->where('etat', 'en_ligne')->pluck('identifiant')->all();
-        $peersHorsLigne = Bibliotheque::where('est_locale', false)->where('etat', '!=', 'en_ligne')->pluck('identifiant')->all();
+        // Pairs en ligne (avec URL connue) et hors ligne
+        $tousPairs = Bibliotheque::where('est_locale', false)->get();
+        $pairsInterroges = $tousPairs->filter(
+            fn (Bibliotheque $pair): bool => $pair->etat === 'en_ligne' && filled($pair->url_actuelle)
+        );
+        $peersEnLigne = $pairsInterroges->pluck('identifiant')->values()->all();
+        $peersHorsLigne = $tousPairs
+            ->reject(fn (Bibliotheque $pair): bool => $pair->etat === 'en_ligne' && filled($pair->url_actuelle))
+            ->pluck('identifiant')
+            ->values()
+            ->all();
 
         // Recherche locale
         $adresseLocale = $moteur->chercher($texteNormalise, $mode);
@@ -129,7 +139,7 @@ final class RechercheReseauController extends Controller
             'identifiant' => $identifiant,
             'texte_normalise' => $texteNormalise,
             'mode' => $mode,
-            'etat' => empty($peersEnLigne) ? 'terminee' : 'en_cours',
+            'etat' => $pairsInterroges->isEmpty() ? 'terminee' : 'en_cours',
             'locale' => $locale,
             'interroges' => $peersEnLigne,
             'absents' => $peersHorsLigne,
@@ -138,6 +148,14 @@ final class RechercheReseauController extends Controller
         ];
 
         Cache::put("recherche_reseau:{$identifiant}", $etat, now()->addMinutes(10));
+
+        if ($pairsInterroges->isEmpty()) {
+            RechercheReseauTerminee::dispatch($identifiant, 0, 0, $peersHorsLigne);
+        } else {
+            foreach ($pairsInterroges as $pair) {
+                InterrogerPairRecherche::dispatch($identifiant, $pair->id, $texteNormalise, $mode);
+            }
+        }
 
         return response()->json([
             'identifiant' => $identifiant,

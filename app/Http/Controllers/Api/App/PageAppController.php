@@ -52,7 +52,7 @@ final class PageAppController extends Controller
                 ], 404);
             }
 
-            $url = rtrim($targetBiblio->url_actuelle ?? '', '/') . '/api/v1/pages/' . $adresse;
+            $url = rtrim($targetBiblio->url_actuelle ?? '', '/').'/api/v1/pages/'.$adresse;
 
             try {
                 $response = Http::timeout(2)
@@ -77,7 +77,7 @@ final class PageAppController extends Controller
                     return $resp;
                 }
 
-                if (!$response->successful()) {
+                if (! $response->successful()) {
                     if ($response->status() >= 500) {
                         $targetBiblio->increment('echecs_consecutifs');
 
@@ -96,7 +96,7 @@ final class PageAppController extends Controller
                 }
 
                 $texte = $response->json('texte');
-                if (!is_string($texte)) {
+                if (! is_string($texte)) {
                     $targetBiblio->increment('echecs_consecutifs');
 
                     return response()->json([
@@ -172,7 +172,7 @@ final class PageAppController extends Controller
         if ($user !== null) {
             $annotationsQuery->where(function ($query) use ($user, $estBannie) {
                 $query->where('utilisateur_id', $user->id);
-                if (!$estBannie) {
+                if (! $estBannie) {
                     $query->orWhere(function ($q) {
                         $q->where('est_publique', true)
                             ->whereNull('masque_le');

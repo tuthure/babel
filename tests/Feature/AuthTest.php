@@ -63,11 +63,11 @@ test('POST /api/v1/app/auth/inscription renvoie 409 sur email ou pseudo déjà p
         'email' => 'existant@babel.test',
         'mot_de_passe' => 'motdepasse123',
     ])->assertStatus(409)
-      ->assertJson([
-          'erreurs' => [
-              ['code' => 'ERR_ALREADY_EXISTS', 'champ' => 'email'],
-          ],
-      ]);
+        ->assertJson([
+            'erreurs' => [
+                ['code' => 'ERR_ALREADY_EXISTS', 'champ' => 'email'],
+            ],
+        ]);
 
     // Même pseudo
     $this->postJson('/api/v1/app/auth/inscription', [
@@ -75,11 +75,11 @@ test('POST /api/v1/app/auth/inscription renvoie 409 sur email ou pseudo déjà p
         'email' => 'autre@babel.test',
         'mot_de_passe' => 'motdepasse123',
     ])->assertStatus(409)
-      ->assertJson([
-          'erreurs' => [
-              ['code' => 'ERR_ALREADY_EXISTS', 'champ' => 'pseudo'],
-          ],
-      ]);
+        ->assertJson([
+            'erreurs' => [
+                ['code' => 'ERR_ALREADY_EXISTS', 'champ' => 'pseudo'],
+            ],
+        ]);
 });
 
 test('POST /api/v1/app/auth/connexion ouvre une session pour un membre (M1)', function () {
@@ -119,22 +119,22 @@ test('POST /api/v1/app/auth/connexion renvoie 401 sur identifiants faux sans dir
         'email' => 'bon@babel.test',
         'mot_de_passe' => 'mauvaismotdepasse',
     ])->assertStatus(401)
-      ->assertJson([
-          'erreurs' => [
-              ['code' => 'ERR_INVALID_CREDENTIALS'],
-          ],
-      ]);
+        ->assertJson([
+            'erreurs' => [
+                ['code' => 'ERR_INVALID_CREDENTIALS'],
+            ],
+        ]);
 
     // Email inconnu
     $this->postJson('/api/v1/app/auth/connexion', [
         'email' => 'inconnu@babel.test',
         'mot_de_passe' => 'nimportequoi',
     ])->assertStatus(401)
-      ->assertJson([
-          'erreurs' => [
-              ['code' => 'ERR_INVALID_CREDENTIALS'],
-          ],
-      ]);
+        ->assertJson([
+            'erreurs' => [
+                ['code' => 'ERR_INVALID_CREDENTIALS'],
+            ],
+        ]);
 });
 
 test('POST /api/v1/app/auth/connexion renvoie 403 quand le compte est suspendu', function () {
@@ -148,11 +148,11 @@ test('POST /api/v1/app/auth/connexion renvoie 403 quand le compte est suspendu',
         'email' => 'suspendu@babel.test',
         'mot_de_passe' => 'password123',
     ])->assertStatus(403)
-      ->assertJson([
-          'erreurs' => [
-              ['code' => 'ERR_ACCOUNT_SUSPENDED'],
-          ],
-      ]);
+        ->assertJson([
+            'erreurs' => [
+                ['code' => 'ERR_ACCOUNT_SUSPENDED'],
+            ],
+        ]);
 });
 
 test('GET /api/v1/app/moi renvoie le profil du membre connecté (M1)', function () {

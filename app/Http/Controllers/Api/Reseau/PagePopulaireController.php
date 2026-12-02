@@ -18,7 +18,7 @@ final class PagePopulaireController extends Controller
     {
         if ($request->has('taille')) {
             $tailleBrut = $request->input('taille');
-            if (!is_numeric($tailleBrut) || (int) $tailleBrut < 1 || (int) $tailleBrut > 50 || (int) $tailleBrut != $tailleBrut) {
+            if (! is_numeric($tailleBrut) || (int) $tailleBrut < 1 || (int) $tailleBrut > 50 || (int) $tailleBrut != $tailleBrut) {
                 return response()->json([
                     'erreurs' => [[
                         'code' => 'ERR_INVALID_PARAMETER',

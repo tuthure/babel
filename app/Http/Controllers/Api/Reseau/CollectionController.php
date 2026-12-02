@@ -5,46 +5,19 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\Reseau;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\LotPaginationRequest;
 use App\Models\Collection;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 
 final class CollectionController extends Controller
 {
     /**
      * B3 : Lister les collections publiques par lots (route GET /collections).
      */
-    public function index(Request $request): JsonResponse
+    public function index(LotPaginationRequest $request): JsonResponse
     {
-        // Validation stricte des paramètres de découpage en lots (Règle 9 du contrat)
-        if ($request->has('lot')) {
-            $lotBrut = $request->input('lot');
-            if (! is_numeric($lotBrut) || (int) $lotBrut < 1 || (int) $lotBrut != $lotBrut) {
-                return response()->json([
-                    'erreurs' => [[
-                        'code' => 'ERR_INVALID_PARAMETER',
-                        'champ' => 'lot',
-                        'message' => 'Le lot doit être supérieur ou égal à 1.',
-                    ]],
-                ], 422);
-            }
-        }
-
-        if ($request->has('taille')) {
-            $tailleBrut = $request->input('taille');
-            if (! is_numeric($tailleBrut) || (int) $tailleBrut < 1 || (int) $tailleBrut > 50 || (int) $tailleBrut != $tailleBrut) {
-                return response()->json([
-                    'erreurs' => [[
-                        'code' => 'ERR_INVALID_PARAMETER',
-                        'champ' => 'taille',
-                        'message' => 'La taille doit être comprise entre 1 et 50.',
-                    ]],
-                ], 422);
-            }
-        }
-
-        $lot = max(1, (int) $request->input('lot', 1));
-        $taille = max(1, min(50, (int) $request->input('taille', 20)));
+        $lot = $request->lot();
+        $taille = $request->taille();
 
         $query = Collection::query()
             ->where('est_publique', true)

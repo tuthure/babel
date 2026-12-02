@@ -40,7 +40,8 @@ final class TexteBanniController extends Controller
             'elements' => $elements,
         ]);
 
-        $response->headers = new class($response->headers->all()) extends ResponseHeaderBag {
+        $response->headers = new class($response->headers->all()) extends ResponseHeaderBag
+        {
             protected function computeCacheControlValue(): string
             {
                 return 'no-store';

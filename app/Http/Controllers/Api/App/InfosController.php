@@ -22,13 +22,15 @@ final class InfosController extends Controller
         $inscriptionsOuvertes = Reglage::lire('inscriptions_ouvertes', '1') === '1';
         $dureeLienVisiteur = (int) Reglage::lire('duree_lien_visiteur_jours', '30');
 
-        $reverbKey = env('REVERB_APP_KEY');
-        $tempsReel = $reverbKey ? [
+        $reverbKey = config('broadcasting.default') === 'reverb'
+            ? config('broadcasting.connections.reverb.key')
+            : null;
+        $tempsReel = is_string($reverbKey) && $reverbKey !== '' ? [
             'protocole' => 'pusher',
-            'cle' => (string) $reverbKey,
-            'hote' => (string) env('REVERB_HOST', 'localhost'),
-            'port' => (int) env('REVERB_PORT', 8080),
-            'tls' => env('REVERB_SCHEME', 'http') === 'https',
+            'cle' => $reverbKey,
+            'hote' => (string) (config('broadcasting.connections.reverb.options.host') ?: 'localhost'),
+            'port' => (int) (config('broadcasting.connections.reverb.options.port') ?: 8080),
+            'tls' => (bool) config('broadcasting.connections.reverb.options.useTLS', false),
         ] : null;
 
         return response()->json([

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\App;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\LotPaginationRequest;
+use App\Http\Resources\BibliothequeResource;
 use App\Models\Adresse;
 use App\Models\Bibliotheque;
 use App\Models\Collection;
@@ -28,54 +30,18 @@ final class BibliothequeAppController extends Controller
             ->orderBy('identifiant')
             ->get();
 
-        $elements = $bibliotheques->map(fn (Bibliotheque $b): array => [
-            'identifiant' => $b->identifiant,
-            'nom' => $b->nom,
-            'description' => $b->description ?? '',
-            'est_locale' => (bool) $b->est_locale,
-            'etat' => $b->est_locale ? 'en_ligne' : ($b->etat ?? 'inconnu'),
-            'dernier_contact_le' => $b->dernier_contact_le?->toIso8601String(),
-            'cle_changee_le' => $b->cle_changee_le?->toIso8601String(),
-            'application_web' => $b->application_web,
-        ])->values()->all();
-
         return response()->json([
-            'elements' => $elements,
+            'elements' => BibliothequeResource::collection($bibliotheques),
         ]);
     }
 
     /**
      * V13, V21 : Collections publiques d'une bibliothèque (route GET /app/bibliotheques/{identifiant}/collections).
      */
-    public function collections(Request $request, string $identifiant): JsonResponse
+    public function collections(LotPaginationRequest $request, string $identifiant): JsonResponse
     {
-        if ($request->has('lot')) {
-            $lotBrut = $request->input('lot');
-            if (! is_numeric($lotBrut) || (int) $lotBrut < 1 || (int) $lotBrut != $lotBrut) {
-                return response()->json([
-                    'erreurs' => [[
-                        'code' => 'ERR_INVALID_PARAMETER',
-                        'champ' => 'lot',
-                        'message' => 'Le lot doit être supérieur ou égal à 1.',
-                    ]],
-                ], 422);
-            }
-        }
-        $lot = max(1, (int) $request->input('lot', 1));
-
-        if ($request->has('taille')) {
-            $tailleBrut = $request->input('taille');
-            if (! is_numeric($tailleBrut) || (int) $tailleBrut < 1 || (int) $tailleBrut > 50 || (int) $tailleBrut != $tailleBrut) {
-                return response()->json([
-                    'erreurs' => [[
-                        'code' => 'ERR_INVALID_PARAMETER',
-                        'champ' => 'taille',
-                        'message' => 'La taille doit être comprise entre 1 et 50.',
-                    ]],
-                ], 422);
-            }
-        }
-        $taille = max(1, min(50, (int) $request->input('taille', 20)));
+        $lot = $request->lot();
+        $taille = $request->taille();
 
         $biblio = Bibliotheque::where('identifiant', $identifiant)->first();
         if ($biblio === null) {

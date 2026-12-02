@@ -2,12 +2,9 @@
 
 declare(strict_types=1);
 
-use App\Models\Annotation;
 use App\Models\Bibliotheque;
 use App\Models\Collection;
 use App\Models\LienCourt;
-use App\Models\Reglage;
-use App\Models\TexteBanni;
 use App\Models\User;
 use Babel\Moteur\Moteur;
 use Illuminate\Foundation\Testing\RefreshDatabase;

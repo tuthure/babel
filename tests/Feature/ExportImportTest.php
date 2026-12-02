@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Models\Adresse;
 use App\Models\Annotation;
 use App\Models\Bibliotheque;
 use App\Models\Collection;
@@ -24,7 +25,7 @@ test('un membre peut exporter toutes ses donnees au format commun', function () 
     $biblio = Bibliotheque::locale();
 
     // Créer des données pour l'utilisateur
-    $adr = \App\Models\Adresse::trouverOuCreer('0-w1-s1-v1:1', $biblio);
+    $adr = Adresse::trouverOuCreer('0-w1-s1-v1:1', $biblio);
     MarquePage::create(['utilisateur_id' => $user->id, 'adresse_id' => $adr->id, 'titre' => 'Mon repère']);
     $col = Collection::create(['utilisateur_id' => $user->id, 'nom' => 'Mes pépites', 'est_publique' => true]);
     CollectionPage::create(['collection_id' => $col->id, 'adresse_id' => $adr->id, 'position' => 1]);

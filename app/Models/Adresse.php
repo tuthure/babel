@@ -68,8 +68,8 @@ class Adresse extends Model
     /**
      * Trouve ou enregistre une adresse pour une bibliothèque donnée.
      *
-     * @param string $adresseStr L'adresse sous sa forme canonique
-     * @param Bibliotheque|null $bibliotheque La bibliothèque cible (locale par défaut)
+     * @param  string  $adresseStr  L'adresse sous sa forme canonique
+     * @param  Bibliotheque|null  $bibliotheque  La bibliothèque cible (locale par défaut)
      */
     public static function trouverOuCreer(string $adresseStr, ?Bibliotheque $bibliotheque = null): self
     {

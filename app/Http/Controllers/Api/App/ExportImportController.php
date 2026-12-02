@@ -180,7 +180,7 @@ final class ExportImportController extends Controller
             ];
         }
 
-        if (!isset($data['bibliotheque']) || !is_string($data['bibliotheque']) || trim($data['bibliotheque']) === '') {
+        if (! isset($data['bibliotheque']) || ! is_string($data['bibliotheque']) || trim($data['bibliotheque']) === '') {
             $erreurs[] = [
                 'code' => 'ERR_INVALID_IMPORT',
                 'champ' => 'bibliotheque',
@@ -188,7 +188,7 @@ final class ExportImportController extends Controller
             ];
         }
 
-        if (!isset($data['profil']) || !is_array($data['profil'])) {
+        if (! isset($data['profil']) || ! is_array($data['profil'])) {
             $erreurs[] = [
                 'code' => 'ERR_INVALID_IMPORT',
                 'champ' => 'profil',
@@ -197,7 +197,7 @@ final class ExportImportController extends Controller
         }
 
         // Validation des marque-pages
-        if (!isset($data['marque_pages']) || !is_array($data['marque_pages'])) {
+        if (! isset($data['marque_pages']) || ! is_array($data['marque_pages'])) {
             $erreurs[] = [
                 'code' => 'ERR_INVALID_IMPORT',
                 'champ' => 'marque_pages',
@@ -205,7 +205,7 @@ final class ExportImportController extends Controller
             ];
         } else {
             foreach ($data['marque_pages'] as $i => $mp) {
-                if (!is_array($mp) || !isset($mp['adresse']) || !is_string($mp['adresse'])) {
+                if (! is_array($mp) || ! isset($mp['adresse']) || ! is_string($mp['adresse'])) {
                     $erreurs[] = [
                         'code' => 'ERR_INVALID_IMPORT',
                         'champ' => "marque_pages[{$i}].adresse",
@@ -226,7 +226,7 @@ final class ExportImportController extends Controller
         }
 
         // Validation des collections
-        if (!isset($data['collections']) || !is_array($data['collections'])) {
+        if (! isset($data['collections']) || ! is_array($data['collections'])) {
             $erreurs[] = [
                 'code' => 'ERR_INVALID_IMPORT',
                 'champ' => 'collections',
@@ -234,7 +234,7 @@ final class ExportImportController extends Controller
             ];
         } else {
             foreach ($data['collections'] as $i => $col) {
-                if (!is_array($col) || !isset($col['nom']) || !is_string($col['nom']) || trim($col['nom']) === '') {
+                if (! is_array($col) || ! isset($col['nom']) || ! is_string($col['nom']) || trim($col['nom']) === '') {
                     $erreurs[] = [
                         'code' => 'ERR_INVALID_IMPORT',
                         'champ' => "collections[{$i}].nom",
@@ -243,7 +243,7 @@ final class ExportImportController extends Controller
                 }
                 if (isset($col['pages']) && is_array($col['pages'])) {
                     foreach ($col['pages'] as $j => $page) {
-                        if (!is_array($page) || !isset($page['adresse']) || !is_string($page['adresse'])) {
+                        if (! is_array($page) || ! isset($page['adresse']) || ! is_string($page['adresse'])) {
                             $erreurs[] = [
                                 'code' => 'ERR_INVALID_IMPORT',
                                 'champ' => "collections[{$i}].pages[{$j}].adresse",
@@ -266,7 +266,7 @@ final class ExportImportController extends Controller
         }
 
         // Validation des annotations
-        if (!isset($data['annotations']) || !is_array($data['annotations'])) {
+        if (! isset($data['annotations']) || ! is_array($data['annotations'])) {
             $erreurs[] = [
                 'code' => 'ERR_INVALID_IMPORT',
                 'champ' => 'annotations',
@@ -274,7 +274,7 @@ final class ExportImportController extends Controller
             ];
         } else {
             foreach ($data['annotations'] as $i => $ann) {
-                if (!is_array($ann) || !isset($ann['adresse']) || !is_string($ann['adresse'])) {
+                if (! is_array($ann) || ! isset($ann['adresse']) || ! is_string($ann['adresse'])) {
                     $erreurs[] = [
                         'code' => 'ERR_INVALID_IMPORT',
                         'champ' => "annotations[{$i}].adresse",
@@ -294,7 +294,7 @@ final class ExportImportController extends Controller
             }
         }
 
-        if (!empty($erreurs)) {
+        if (! empty($erreurs)) {
             return response()->json(['erreurs' => $erreurs], 422);
         }
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\App;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\LotPaginationRequest;
 use App\Models\ActiviteJour;
 use App\Models\Bibliotheque;
 use App\Models\Recherche;
@@ -106,38 +107,12 @@ final class RechercheAppController extends Controller
     /**
      * M8 : Mes recherches passées (route GET /app/moi/recherches).
      */
-    public function historique(Request $request): JsonResponse
+    public function historique(LotPaginationRequest $request): JsonResponse
     {
         /** @var User $user */
         $user = $request->user();
-
-        if ($request->has('lot')) {
-            $lotBrut = $request->input('lot');
-            if (! is_numeric($lotBrut) || (int) $lotBrut < 1 || (int) $lotBrut != $lotBrut) {
-                return response()->json([
-                    'erreurs' => [[
-                        'code' => 'ERR_INVALID_PARAMETER',
-                        'champ' => 'lot',
-                        'message' => 'Le numéro du lot doit être supérieur ou égal à 1.',
-                    ]],
-                ], 422);
-            }
-        }
-        $lot = max(1, (int) $request->input('lot', 1));
-
-        if ($request->has('taille')) {
-            $tailleBrut = $request->input('taille');
-            if (! is_numeric($tailleBrut) || (int) $tailleBrut < 1 || (int) $tailleBrut > 50 || (int) $tailleBrut != $tailleBrut) {
-                return response()->json([
-                    'erreurs' => [[
-                        'code' => 'ERR_INVALID_PARAMETER',
-                        'champ' => 'taille',
-                        'message' => 'La taille doit être comprise entre 1 et 50.',
-                    ]],
-                ], 422);
-            }
-        }
-        $taille = max(1, min(50, (int) $request->input('taille', 20)));
+        $lot = $request->lot();
+        $taille = $request->taille();
 
         $query = Recherche::where('utilisateur_id', $user->id)->orderByDesc('created_at');
         $total = $query->count();

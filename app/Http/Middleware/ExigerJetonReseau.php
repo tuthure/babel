@@ -23,7 +23,7 @@ final class ExigerJetonReseau
             $jetonRecu = $matches[1];
         }
 
-        if ($tokenAttendu === '' || $jetonRecu === null || !hash_equals($tokenAttendu, $jetonRecu)) {
+        if ($tokenAttendu === '' || $jetonRecu === null || ! hash_equals($tokenAttendu, $jetonRecu)) {
             return response()->json([
                 'erreurs' => [
                     [

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api\Reseau;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Page\LecturesRequest;
 use App\Services\NormaliseurTexte;
 use Babel\Moteur\Erreur\ErreurMoteur;
 use Babel\Moteur\Moteur;
@@ -30,14 +31,10 @@ final class PageController extends Controller
     /**
      * B1 : Lire plusieurs pages en un seul appel (route POST /lectures).
      */
-    public function lectures(Request $request, Moteur $moteur): JsonResponse
+    public function lectures(LecturesRequest $request, Moteur $moteur): JsonResponse
     {
-        $request->validate([
-            'adresses' => ['required', 'array', 'min:1', 'max:50'],
-        ]);
-
         /** @var array<int, mixed> $adresses */
-        $adresses = $request->input('adresses', []);
+        $adresses = $request->validated('adresses');
         $elements = [];
 
         foreach ($adresses as $index => $adresse) {
