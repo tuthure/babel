@@ -11,6 +11,7 @@ use App\Models\TexteBanni;
 use App\Models\User;
 use App\Models\Vote;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
 
 uses(RefreshDatabase::class);
 
@@ -260,4 +261,48 @@ test('GET /api/v1/textes-bannis exige le jeton réseau et renvoie les textes app
                 ],
             ],
         ]);
+});
+
+test('babel:relever-bannis importe les textes des pairs en statut propose sans les republier (A7)', function () {
+    Bibliotheque::locale();
+    $networkToken = 'jeton_reseau_test';
+    config(['babel.network_token' => $networkToken]);
+
+    $pair = Bibliotheque::create([
+        'identifiant' => 'pair-mod',
+        'nom' => 'Pair Modération',
+        'url_actuelle' => 'https://pair-mod.test',
+        'est_locale' => false,
+        'etat' => 'en_ligne',
+    ]);
+
+    Http::preventStrayRequests();
+    Http::fake([
+        'https://pair-mod.test/api/v1/textes-bannis' => Http::response([
+            'elements' => [
+                [
+                    'texte' => 'mot banni du pair',
+                    'empreinte' => TexteBanni::hacher('mot banni du pair'),
+                    'motif' => 'Motif du pair',
+                    'banni_le' => now()->toIso8601String(),
+                ],
+            ],
+        ], 200),
+    ]);
+
+    $this->artisan('babel:relever-bannis')->assertSuccessful();
+
+    $importe = TexteBanni::where('texte', 'mot banni du pair')->first();
+    expect($importe)->not->toBeNull()
+        ->and($importe->origine_id)->toBe($pair->id)
+        ->and($importe->statut)->toBe('propose')
+        ->and($importe->motif)->toBe('Motif du pair');
+
+    // Même si appliqué localement, un texte originaire d'un pair n'est pas republié sur GET /textes-bannis
+    $importe->update(['statut' => 'applique', 'decide_le' => now()]);
+
+    $this->withHeaders(['Authorization' => "Bearer {$networkToken}"])
+        ->getJson('/api/v1/textes-bannis')
+        ->assertOk()
+        ->assertJsonCount(0, 'elements');
 });

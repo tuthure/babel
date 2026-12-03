@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\Reglage;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -40,7 +41,13 @@ class AppServiceProvider extends ServiceProvider
         Http::globalOptions($optionsHttp);
 
         RateLimiter::for('api', function (Request $request) {
-            return Limit::perMinute(60)->by($request->ip())->response(function (Request $request, array $headers) {
+            try {
+                $quota = max(1, (int) Reglage::lire('quota_api', '60'));
+            } catch (\Throwable) {
+                $quota = 60;
+            }
+
+            return Limit::perMinute($quota)->by($request->ip())->response(function (Request $request, array $headers) {
                 $retryAfter = $headers['Retry-After'] ?? 60;
 
                 return response()->json([

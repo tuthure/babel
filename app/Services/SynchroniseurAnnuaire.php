@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Models\Bibliotheque;
+use App\Models\TexteBanni;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Response;
@@ -175,6 +176,94 @@ final class SynchroniseurAnnuaire
             'total' => $stats['total'],
             'en_ligne' => $stats['en_ligne'],
             'erreur' => null,
+        ];
+    }
+
+    /**
+     * A7 : Relève les textes bannis chez les pairs en ligne (GET /api/v1/textes-bannis)
+     * et les importe au statut `propose` (sans jamais les republier).
+     *
+     * @return array{pairs_interroges: int, ajoutes: int}
+     */
+    public function releverTextesBannisPairs(): array
+    {
+        $jetonReseau = (string) config('babel.network_token', '');
+        if ($jetonReseau === '') {
+            return ['pairs_interroges' => 0, 'ajoutes' => 0];
+        }
+
+        $pairs = Bibliotheque::where('est_locale', false)
+            ->where('etat', 'en_ligne')
+            ->whereNotNull('url_actuelle')
+            ->get();
+
+        $ajoutes = 0;
+        $interroges = 0;
+
+        foreach ($pairs as $pair) {
+            $urlBase = rtrim((string) $pair->url_actuelle, '/');
+            if ($urlBase === '') {
+                continue;
+            }
+
+            $interroges++;
+
+            try {
+                $reponse = Http::withToken($jetonReseau)
+                    ->acceptJson()
+                    ->connectTimeout(1.5)
+                    ->timeout(2.0)
+                    ->get("{$urlBase}/api/v1/textes-bannis");
+            } catch (\Throwable) {
+                continue;
+            }
+
+            if (! $reponse->successful()) {
+                continue;
+            }
+
+            $elements = $reponse->json('elements');
+            if (! is_array($elements)) {
+                continue;
+            }
+
+            foreach ($elements as $element) {
+                if (! is_array($element)) {
+                    continue;
+                }
+
+                $texte = $element['texte'] ?? null;
+                if (! is_string($texte) || $texte === '') {
+                    continue;
+                }
+
+                $texteNormalise = NormaliseurTexte::normaliser($texte, 'exact');
+                if ($texteNormalise === '') {
+                    continue;
+                }
+
+                $empreinte = TexteBanni::hacher($texteNormalise);
+                if (TexteBanni::where('empreinte', $empreinte)->exists()) {
+                    continue;
+                }
+
+                $motif = is_string($element['motif'] ?? null) ? $element['motif'] : null;
+
+                TexteBanni::create([
+                    'texte' => $texteNormalise,
+                    'empreinte' => $empreinte,
+                    'motif' => $motif,
+                    'origine_id' => $pair->id,
+                    'statut' => 'propose',
+                ]);
+
+                $ajoutes++;
+            }
+        }
+
+        return [
+            'pairs_interroges' => $interroges,
+            'ajoutes' => $ajoutes,
         ];
     }
 
