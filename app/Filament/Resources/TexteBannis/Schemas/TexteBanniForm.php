@@ -1,7 +1,10 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Filament\Resources\TexteBannis\Schemas;
 
+use App\Models\Bibliotheque;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -14,23 +17,35 @@ class TexteBanniForm
     {
         return $schema
             ->components([
-                TextInput::make('texte')
+                Textarea::make('texte')
                     ->label('Texte')
-                    ->required(),
+                    ->required()
+                    ->maxLength(3200)
+                    ->rows(3)
+                    ->columnSpanFull(),
                 TextInput::make('empreinte')
-                    ->label('Empreinte')
-                    ->required(),
+                    ->label('Empreinte (SHA-256)')
+                    ->placeholder('Calculée automatiquement à l’enregistrement')
+                    ->disabled()
+                    ->dehydrated(false),
                 Textarea::make('motif')
                     ->label('Motif')
                     ->columnSpanFull(),
                 Select::make('origine_id')
                     ->label('Origine')
-                    ->relationship('origine', 'id')
+                    ->relationship('origine', 'identifiant')
+                    ->default(fn (): int => Bibliotheque::locale()->id)
                     ->required(),
-                TextInput::make('statut')
+                Select::make('statut')
                     ->label('Statut')
-                    ->required()
-                    ->default('propose'),
+                    ->options([
+                        'propose' => 'Proposé',
+                        'applique' => 'Appliqué',
+                        'suspendu' => 'Suspendu',
+                        'rejete' => 'Rejeté',
+                    ])
+                    ->default('propose')
+                    ->required(),
                 DateTimePicker::make('decide_le')
                     ->label('Décidé le'),
             ]);

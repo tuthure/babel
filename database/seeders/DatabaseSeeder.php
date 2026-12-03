@@ -3,10 +3,13 @@
 namespace Database\Seeders;
 
 use App\Models\Adresse;
+use App\Models\Annotation;
 use App\Models\Bibliotheque;
 use App\Models\Collection;
 use App\Models\CollectionPage;
 use App\Models\Reglage;
+use App\Models\Signalement;
+use App\Models\TexteBanni;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -74,7 +77,54 @@ class DatabaseSeeder extends Seeder
             );
         }
 
-        // 5. Initialiser les réglages par défaut (A8, A10)
+        // 5. Initialiser des données de modération de démonstration (A4, A5, A6)
+        $texteApplique = 'texte banni de demonstration';
+        TexteBanni::firstOrCreate(
+            ['empreinte' => TexteBanni::hacher($texteApplique)],
+            [
+                'texte' => $texteApplique,
+                'motif' => 'Exemple de texte banni actif pour le réseau.',
+                'origine_id' => $locale->id,
+                'statut' => 'applique',
+                'decide_le' => now(),
+            ]
+        );
+
+        $textePropose = 'contenu signale a examiner';
+        TexteBanni::firstOrCreate(
+            ['empreinte' => TexteBanni::hacher($textePropose)],
+            [
+                'texte' => $textePropose,
+                'motif' => 'Proposition de filtrage en attente de décision.',
+                'origine_id' => $locale->id,
+                'statut' => 'propose',
+            ]
+        );
+
+        $premiereAdresse = Adresse::trouverOuCreer('0-w1-s1-v1:1', $locale);
+        $annotationDemo = Annotation::firstOrCreate(
+            [
+                'utilisateur_id' => $membre->id,
+                'adresse_id' => $premiereAdresse->id,
+                'contenu' => 'Annotation publique de démonstration.',
+            ],
+            [
+                'est_publique' => true,
+            ]
+        );
+
+        Signalement::firstOrCreate(
+            [
+                'annotation_id' => $annotationDemo->id,
+                'auteur_id' => $membre->id,
+            ],
+            [
+                'motif' => 'Exemple de signalement en attente de modération.',
+                'statut' => 'en_attente',
+            ]
+        );
+
+        // 6. Initialiser les réglages par défaut (A8, A10)
         Reglage::firstOrCreate(['cle' => 'inscriptions_ouvertes'], ['valeur' => '1']);
         Reglage::firstOrCreate(['cle' => 'quota_api'], ['valeur' => '60']);
         Reglage::firstOrCreate(['cle' => 'duree_lien_visiteur_jours'], ['valeur' => '30']);

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Filament\Resources\Bibliotheques\Pages\ListBibliotheques;
 use App\Filament\Resources\Signalements\Pages\ListSignalements;
+use App\Filament\Resources\TexteBannis\Pages\CreateTexteBanni;
 use App\Filament\Resources\TexteBannis\Pages\ListTexteBannis;
 use App\Filament\Resources\Users\Pages\ListUsers;
 use App\Models\Bibliotheque;
@@ -145,6 +146,28 @@ test('un administrateur peut appliquer puis suspendre un texte banni', function 
     $component->callTableAction('suspendre', $texteBanni->fresh());
 
     expect($texteBanni->fresh()->statut)->toBe('suspendu');
+});
+
+test('un administrateur peut creer un texte banni avec empreinte calculee automatiquement', function () {
+    $admin = User::factory()->create(['role' => 'admin']);
+    $locale = Bibliotheque::locale();
+
+    Livewire::actingAs($admin)
+        ->test(CreateTexteBanni::class)
+        ->fillForm([
+            'texte' => 'Mot Interdit !',
+            'motif' => 'Test création',
+            'origine_id' => $locale->id,
+            'statut' => 'applique',
+        ])
+        ->call('create')
+        ->assertHasNoFormErrors();
+
+    $cree = TexteBanni::where('texte', 'mot interdit')->first();
+
+    expect($cree)->not->toBeNull()
+        ->and($cree->empreinte)->toBe(TexteBanni::hacher('mot interdit'))
+        ->and($cree->decide_le)->not->toBeNull();
 });
 
 test('un administrateur peut suspendre, reactiver et changer le role dun utilisateur', function () {
