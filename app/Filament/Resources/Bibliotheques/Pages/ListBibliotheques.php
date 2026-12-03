@@ -7,7 +7,6 @@ namespace App\Filament\Resources\Bibliotheques\Pages;
 use App\Filament\Resources\Bibliotheques\BibliothequeResource;
 use App\Services\SynchroniseurAnnuaire;
 use Filament\Actions\Action;
-use Filament\Actions\CreateAction;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ListRecords;
 use Filament\Support\Icons\Heroicon;
@@ -52,8 +51,6 @@ class ListBibliotheques extends ListRecords
                         ->danger()
                         ->send();
                 }),
-
-            CreateAction::make(),
         ];
     }
 }

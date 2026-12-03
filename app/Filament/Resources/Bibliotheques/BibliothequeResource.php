@@ -2,8 +2,6 @@
 
 namespace App\Filament\Resources\Bibliotheques;
 
-use App\Filament\Resources\Bibliotheques\Pages\CreateBibliotheque;
-use App\Filament\Resources\Bibliotheques\Pages\EditBibliotheque;
 use App\Filament\Resources\Bibliotheques\Pages\ListBibliotheques;
 use App\Filament\Resources\Bibliotheques\Schemas\BibliothequeForm;
 use App\Filament\Resources\Bibliotheques\Tables\BibliothequesTable;
@@ -13,6 +11,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 
 class BibliothequeResource extends Resource
 {
@@ -43,12 +42,30 @@ class BibliothequeResource extends Resource
         ];
     }
 
+    public static function canCreate(): bool
+    {
+        return false;
+    }
+
+    public static function canEdit(Model $record): bool
+    {
+        return false;
+    }
+
+    public static function canDelete(Model $record): bool
+    {
+        return false;
+    }
+
+    public static function canDeleteAny(): bool
+    {
+        return false;
+    }
+
     public static function getPages(): array
     {
         return [
             'index' => ListBibliotheques::route('/'),
-            'create' => CreateBibliotheque::route('/create'),
-            'edit' => EditBibliotheque::route('/{record}/edit'),
         ];
     }
 }

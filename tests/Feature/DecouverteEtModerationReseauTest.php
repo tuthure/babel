@@ -214,6 +214,22 @@ test('GET /api/v1/textes-bannis exige le jeton réseau et renvoie les textes app
         'statut' => 'rejete',
     ]);
 
+    // Texte banni provenant d'un pair (ne doit jamais être republié, même appliqué)
+    $pair = Bibliotheque::create([
+        'identifiant' => 'pair-origine',
+        'nom' => 'Pair Origine',
+        'est_locale' => false,
+        'etat' => 'en_ligne',
+    ]);
+
+    TexteBanni::create([
+        'texte' => 'texte banni pair',
+        'empreinte' => TexteBanni::hacher('texte banni pair'),
+        'origine_id' => $pair->id,
+        'statut' => 'applique',
+        'decide_le' => now(),
+    ]);
+
     // 1. Appel sans jeton : 401
     $this->getJson('/api/v1/textes-bannis')
         ->assertStatus(401)
@@ -235,6 +251,7 @@ test('GET /api/v1/textes-bannis exige le jeton réseau et renvoie les textes app
 
     $response->assertOk()
         ->assertHeader('Cache-Control', 'no-store')
+        ->assertJsonCount(1, 'elements')
         ->assertJson([
             'elements' => [
                 [
