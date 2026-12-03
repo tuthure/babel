@@ -31,3 +31,12 @@ test('en mode page, conserve les espaces consécutives et les espaces de bord', 
 
     expect($normalise)->toBe('  un   texte aveec accents   ete  ');
 });
+
+test('remplace les points de suspension Unicode et la ponctuation hors alphabet par des espaces', function () {
+    $brut = "pâte… Ça? bibliothèque Noé» possibles labyrinthe Ça«\ndéçu\ntous !";
+
+    expect(NormaliseurTexte::normaliser($brut))
+        ->toBe('pate ca bibliotheque noe possibles labyrinthe ca decu tous')
+        ->and(NormaliseurTexte::normaliser('a…b—c–d€e«f»g', 'page'))
+        ->toBe('a b c d e f g');
+});
